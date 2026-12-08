@@ -34,6 +34,10 @@ python3 Instrumente/bpa_runner.py --project C --suite public \
   --kill-after-writes 5 --invocations 2 \
   --stop-command "uip rpa execution cancel --project-dir '$(pwd)'" -- \
   uip rpa run --file-path Main.xaml --project-dir "$(pwd)" --input-arguments "in_BaseUrl={base_url}"
+
+# Test CR-2 (cererea de modificare: limită de valoare pe comandă)
+python3 Instrumente/bpa_runner.py --project C --suite change-request --change-request CR-2 -- \
+  uip rpa run --file-path Main.xaml --project-dir "$(pwd)" --input-arguments "in_BaseUrl={base_url}"
 ```
 
 ### 2. Din UiPath Studio Desktop (`--manual`)
@@ -63,6 +67,7 @@ python3 Instrumente/bpa_runner.py --project C --suite public \
 | **C-R12** | Eșec definitiv `POST /purchase-orders` (500 la toate cele 3 încercări → `PO_CREATION_FAILED`) | [`Rules/C_R12_HandlePoCreationFailure.xaml`](Rules/C_R12_HandlePoCreationFailure.xaml) |
 | **C-R13** | Înregistrarea deciziilor (`POST /replenishment-decisions`, cheie `{sku}:decision`) | [`Rules/C_R13_RecordDecisions.xaml`](Rules/C_R13_RecordDecisions.xaml) |
 | **C-R14** | Trimiterea notificărilor (`po_created`, `replenishment_review`, `stockout_risk`) | [`Rules/C_R14_SendNotifications.xaml`](Rules/C_R14_SendNotifications.xaml) |
+| **C-R15** | *(CR-2)* Limită de valoare pe comanda de achiziție (`max_order_value_ron` → `ORDER_VALUE_REVIEW`) | [`Rules/C_R15_OrderValueLimit.xaml`](Rules/C_R15_OrderValueLimit.xaml) |
 
 ### Workflow-uri suport
 - [`Main.xaml`](Main.xaml) — punctul de intrare (`in_BaseUrl`), citește `/context` și `/config`, sortează articolele în ordinea canonică, orchestrează evaluarea în memorie (`C-R01`..`C-R09`), scrierile (`C-R10`/`C-R12`, `C-R13`, `C-R14`) și raportul final (`POST /report`, cheie `report`).
@@ -83,3 +88,4 @@ python3 Instrumente/bpa_runner.py --project C --suite public \
 4. **Precedența `C-R08` și `C-R09`**: după alegerea ofertei (`C-R07`), se evaluează ambele reguli; dacă ambele eșuează, decizia conține ambele coduri (`["PRICE_INCREASE_REVIEW","BUDGET_EXCEEDED"]`) și nu consumă buget. `C-R12` nu restituie bugetul și nu modifică alte articole.
 5. **Repornire și idempotență**: la repornire, robotul nu depinde de stare locală, exclude comenzile cu `run_id` curent (`C-R11`) și recalculează determinist toate deciziile cu `spent = 0`, retrimitând scrierile cu aceleași chei de idempotență și aceleași corpuri (hub-ul răspunde cu replay și întoarce aceeași `po_number`, fără duplicate și fără `422 IDEMPOTENCY_KEY_REUSED`).
 6. **Eșecuri definitive (`C-R12` și notificări)**: `PO_CREATION_FAILED` și omiterea unei notificări se aplică strict când `HubRequest.xaml` raportează `out_Failed = True` și `out_AllAttempts500 = True` (HTTP 500 la toate cele 3 încercări). Dacă a apărut un `503` sau timeout printre încercări (sau un `422`), robotul se oprește cu excepție (cod de ieșire nenul).
+7. **Cererea de modificare CR-2 (`C-R15`, `ORDER_VALUE_REVIEW`)**: activată dinamic doar când `max_order_value_ron` este prezent și nenul în `GET /config` (altfel fără limită, păstrând comportamentul de bază fără regresii). Regula însumează `total_cost_ron` (deja rotunjite) ale articolelor `ORDER_CREATED` per furnizor după alocarea bugetului și înainte de `POST /purchase-orders`: comenzile strict peste limită nu se trimit, articolele lor trec în `MANUAL_REVIEW` cu codul unic `ORDER_VALUE_REVIEW` (păstrând oferta și `po_number: null`), banii rămân în `spent`, furnizorul nu primește `po_created`, iar notificările de revizuire/risc se trimit normal.

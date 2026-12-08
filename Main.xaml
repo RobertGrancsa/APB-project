@@ -59,6 +59,9 @@ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
             <Variable x:TypeArguments="s:DateTime" Name="businessDay" />
             <Variable x:TypeArguments="x:Int32" Name="horizonDays" />
             <Variable x:TypeArguments="x:Decimal" Name="priceIncreasePct" />
+            <Variable x:TypeArguments="jn:JToken" Name="maxOrderValueTok" />
+            <Variable x:TypeArguments="x:Boolean" Name="hasMaxOrderValue" Default="False" />
+            <Variable x:TypeArguments="x:Decimal" Name="maxOrderValueRon" Default="0" />
             <Variable x:TypeArguments="scg:List(jn:JToken)" Name="items" />
             <Variable x:TypeArguments="scg:List(jn:JToken)" Name="canonicalItems" />
             <Variable x:TypeArguments="scg:Dictionary(x:String, jn:JToken)" Name="stockBySku" />
@@ -215,6 +218,39 @@ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
                 <InArgument x:TypeArguments="x:Decimal">[Decimal.Parse(Convert.ToString(DirectCast(config("price_increase_review_pct"), JValue).Value, CultureInfo.InvariantCulture), CultureInfo.InvariantCulture)]</InArgument>
             </Assign.Value>
         </Assign>
+        <Assign DisplayName="Citeste max_order_value_ron din /config (CR-2, optional)" sap2010:WorkflowViewState.IdRef="Assign_35">
+            <Assign.To>
+                <OutArgument x:TypeArguments="jn:JToken">[maxOrderValueTok]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="jn:JToken">[config("max_order_value_ron")]</InArgument>
+            </Assign.Value>
+        </Assign>
+        <Assign DisplayName="Verifica daca max_order_value_ron este configurat" sap2010:WorkflowViewState.IdRef="Assign_36">
+            <Assign.To>
+                <OutArgument x:TypeArguments="x:Boolean">[hasMaxOrderValue]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="x:Boolean">[maxOrderValueTok IsNot Nothing AndAlso maxOrderValueTok.Type &lt;&gt; JTokenType.Null AndAlso Not String.IsNullOrWhiteSpace(Convert.ToString(DirectCast(maxOrderValueTok, JValue).Value, CultureInfo.InvariantCulture))]</InArgument>
+            </Assign.Value>
+        </Assign>
+        <If DisplayName="Parseaza max_order_value_ron daca CR-2 este activ" sap2010:WorkflowViewState.IdRef="If_11">
+            <If.Condition>
+                <InArgument x:TypeArguments="x:Boolean">[hasMaxOrderValue]</InArgument>
+            </If.Condition>
+            <If.Then>
+                <Sequence DisplayName="Then: parseaza limita de valoare" sap2010:WorkflowViewState.IdRef="Sequence_18">
+                    <Assign DisplayName="Parseaza max_order_value_ron ca Decimal" sap2010:WorkflowViewState.IdRef="Assign_37">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:Decimal">[maxOrderValueRon]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:Decimal">[Decimal.Parse(Convert.ToString(DirectCast(maxOrderValueTok, JValue).Value, CultureInfo.InvariantCulture), CultureInfo.InvariantCulture)]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                </Sequence>
+            </If.Then>
+        </If>
         <ui:LogMessage Level="Info" DisplayName="Log: configuratia" sap2010:WorkflowViewState.IdRef="LogMessage_3">
             <ui:LogMessage.Message>
                 <InArgument x:TypeArguments="x:Object">["Configuratia: " &amp; config.ToString(Formatting.None)]</InArgument>
@@ -591,6 +627,13 @@ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
                 </Sequence>
             </ui:InterruptibleWhile.Body>
         </ui:InterruptibleWhile>
+        <ui:InvokeWorkflowFile DisplayName="4b. C-R15 (CR-2): Verifica limita de valoare pe comanda de achizitie" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_19" WorkflowFileName="Rules/C_R15_OrderValueLimit.xaml" UnSafe="False">
+            <ui:InvokeWorkflowFile.Arguments>
+                <InArgument x:TypeArguments="x:Boolean" x:Key="in_HasMaxOrderValue">[hasMaxOrderValue]</InArgument>
+                <InArgument x:TypeArguments="x:Decimal" x:Key="in_MaxOrderValueRon">[maxOrderValueRon]</InArgument>
+                <InArgument x:TypeArguments="scg:Dictionary(x:String, jn:JObject)" x:Key="in_DecisionsBySku">[decisionsBySku]</InArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+        </ui:InvokeWorkflowFile>
         <ui:InvokeWorkflowFile DisplayName="5. C-R10 (+ C-R12): Creeaza comenzile de achizitie" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_15" WorkflowFileName="Rules/C_R10_CreatePurchaseOrders.xaml" UnSafe="False">
             <ui:InvokeWorkflowFile.Arguments>
                 <InArgument x:TypeArguments="x:String" x:Key="in_BaseUrl">[baseUrl]</InArgument>
