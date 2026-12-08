@@ -1,0 +1,209 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="C_R06_OfferCosting" mva:VisualBasic.Settings="{x:Null}" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1"
+xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+xmlns:jn="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json"
+xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+xmlns:mva="clr-namespace:Microsoft.VisualBasic.Activities;assembly=System.Activities"
+xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib"
+xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib"
+xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=mscorlib"
+xmlns:ui="http://schemas.uipath.com/workflow/activities"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <x:Members>
+        <x:Property Name="in_EligibleOffers" Type="InArgument(scg:List(jn:JObject))" />
+        <x:Property Name="in_EurRate" Type="InArgument(x:Decimal)" />
+        <x:Property Name="out_PricedOffers" Type="OutArgument(scg:List(jn:JObject))" />
+    </x:Members>
+    <TextExpression.NamespacesForImplementation>
+        <sco:Collection x:TypeArguments="x:String">
+            <x:String>System.Activities</x:String>
+            <x:String>System.Activities.Statements</x:String>
+            <x:String>System.Activities.Expressions</x:String>
+            <x:String>Microsoft.VisualBasic</x:String>
+            <x:String>Microsoft.VisualBasic.Activities</x:String>
+            <x:String>System</x:String>
+            <x:String>System.Collections</x:String>
+            <x:String>System.Collections.Generic</x:String>
+            <x:String>System.Globalization</x:String>
+            <x:String>System.Linq</x:String>
+            <x:String>Newtonsoft.Json.Linq</x:String>
+            <x:String>UiPath.Core</x:String>
+            <x:String>UiPath.Core.Activities</x:String>
+        </sco:Collection>
+    </TextExpression.NamespacesForImplementation>
+    <TextExpression.ReferencesForImplementation>
+        <sco:Collection x:TypeArguments="AssemblyReference">
+            <AssemblyReference>System.Activities</AssemblyReference>
+            <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+            <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+            <AssemblyReference>mscorlib</AssemblyReference>
+            <AssemblyReference>System</AssemblyReference>
+            <AssemblyReference>System.Core</AssemblyReference>
+            <AssemblyReference>System.Linq</AssemblyReference>
+            <AssemblyReference>System.Collections</AssemblyReference>
+            <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+            <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+        </sco:Collection>
+    </TextExpression.ReferencesForImplementation>
+    <Sequence DisplayName="C-R06: Calculeaza pretul treptei, cursul si total_cost_ron" sap2010:WorkflowViewState.IdRef="Sequence_1">
+        <Sequence.Variables>
+            <Variable x:TypeArguments="scg:List(jn:JObject)" Name="priced" />
+            <Variable x:TypeArguments="x:Int32" Name="idx" Default="0" />
+            <Variable x:TypeArguments="jn:JObject" Name="entry" />
+            <Variable x:TypeArguments="jn:JToken" Name="offer" />
+            <Variable x:TypeArguments="x:Int32" Name="qty" />
+            <Variable x:TypeArguments="scg:List(jn:JToken)" Name="tiers" />
+            <Variable x:TypeArguments="jn:JToken" Name="bestTier" />
+            <Variable x:TypeArguments="x:String" Name="unitPriceStr" />
+            <Variable x:TypeArguments="x:Decimal" Name="unitPrice" />
+            <Variable x:TypeArguments="x:String" Name="currency" />
+            <Variable x:TypeArguments="x:Decimal" Name="rate" />
+            <Variable x:TypeArguments="x:Decimal" Name="totalCostRon" />
+            <Variable x:TypeArguments="jn:JObject" Name="pricedObj" />
+        </Sequence.Variables>
+        <Assign DisplayName="Initializeaza lista de oferte evaluate" sap2010:WorkflowViewState.IdRef="Assign_1">
+            <Assign.To>
+                <OutArgument x:TypeArguments="scg:List(jn:JObject)">[priced]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="scg:List(jn:JObject)">[New List(Of JObject)()]</InArgument>
+            </Assign.Value>
+        </Assign>
+        <ui:InterruptibleWhile DisplayName="Calculeaza costul pentru fiecare oferta eligibila" sap2010:WorkflowViewState.IdRef="InterruptibleWhile_1">
+            <ui:InterruptibleWhile.Condition>
+                <VisualBasicValue x:TypeArguments="x:Boolean" ExpressionText="idx &lt; in_EligibleOffers.Count" />
+            </ui:InterruptibleWhile.Condition>
+            <ui:InterruptibleWhile.Body>
+                <Sequence DisplayName="Body oferta eligibila" sap2010:WorkflowViewState.IdRef="Sequence_2">
+                    <Assign DisplayName="Intrarea curenta" sap2010:WorkflowViewState.IdRef="Assign_2">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="jn:JObject">[entry]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="jn:JObject">[in_EligibleOffers(idx)]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Oferta" sap2010:WorkflowViewState.IdRef="Assign_3">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="jn:JToken">[offer]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="jn:JToken">[entry("offer")]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Cantitatea" sap2010:WorkflowViewState.IdRef="Assign_4">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:Int32">[qty]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:Int32">[entry.Value(Of Integer)("quantity")]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Lista treptelor de pret" sap2010:WorkflowViewState.IdRef="Assign_5">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="scg:List(jn:JToken)">[tiers]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="scg:List(jn:JToken)">[offer("price_tiers").Children().Cast(Of JToken)().ToList()]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Treapta cu cel mai mare min_qty &lt;= quantity" sap2010:WorkflowViewState.IdRef="Assign_6">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="jn:JToken">[bestTier]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="jn:JToken">[tiers.Where(Function(t) t.Value(Of Integer)("min_qty") &lt;= qty).OrderByDescending(Function(t) t.Value(Of Integer)("min_qty")).FirstOrDefault()]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <If DisplayName="S-a gasit o treapta de pret?" sap2010:WorkflowViewState.IdRef="If_1">
+                        <If.Condition>
+                            <InArgument x:TypeArguments="x:Boolean">[bestTier Is Nothing]</InArgument>
+                        </If.Condition>
+                        <If.Then>
+                            <Sequence DisplayName="Then: lipseste treapta de pret" sap2010:WorkflowViewState.IdRef="Sequence_3">
+                                <Throw DisplayName="Eroare treapta de pret" sap2010:WorkflowViewState.IdRef="Throw_1">
+                                    <Throw.Exception>
+                                        <InArgument x:TypeArguments="s:Exception">[New Exception("Nicio treapta de pret aplicabila pentru furnizorul " &amp; offer.Value(Of String)("supplier_id") &amp; " la cantitatea " &amp; qty.ToString())]</InArgument>
+                                    </Throw.Exception>
+                                </Throw>
+                            </Sequence>
+                        </If.Then>
+                    </If>
+                    <Assign DisplayName="unit_price ca text exact din treapta" sap2010:WorkflowViewState.IdRef="Assign_7">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:String">[unitPriceStr]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:String">[bestTier.Value(Of String)("unit_price")]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="unit_price ca Decimal" sap2010:WorkflowViewState.IdRef="Assign_8">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:Decimal">[unitPrice]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:Decimal">[Decimal.Parse(unitPriceStr, CultureInfo.InvariantCulture)]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Moneda ofertei" sap2010:WorkflowViewState.IdRef="Assign_9">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:String">[currency]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:String">[offer.Value(Of String)("currency")]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Cursul valutar: 1 pentru RON, in_EurRate pentru EUR" sap2010:WorkflowViewState.IdRef="Assign_10">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:Decimal">[rate]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:Decimal">[If(String.Equals(currency, "EUR", StringComparison.Ordinal), in_EurRate, 1D)]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="total_cost_ron = round2(quantity * unit_price * rate) half-up" sap2010:WorkflowViewState.IdRef="Assign_11">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:Decimal">[totalCostRon]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:Decimal">[Math.Round(Convert.ToDecimal(qty) * unitPrice * rate, 2, MidpointRounding.AwayFromZero)]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Construiește oferta evaluata" sap2010:WorkflowViewState.IdRef="Assign_12">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="jn:JObject">[pricedObj]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="jn:JObject">[New JObject(New JProperty("supplier_id", offer.Value(Of String)("supplier_id")), New JProperty("quantity", qty), New JProperty("unit_price", unitPriceStr), New JProperty("currency", currency), New JProperty("rate", rate.ToString(CultureInfo.InvariantCulture)), New JProperty("total_cost_ron", totalCostRon.ToString("0.00", CultureInfo.InvariantCulture)), New JProperty("lead_time_days", offer.Value(Of Integer)("lead_time_days")))]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Adauga oferta evaluata" sap2010:WorkflowViewState.IdRef="Assign_13">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="scg:List(jn:JObject)">[priced]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="scg:List(jn:JObject)">[priced.Append(pricedObj).ToList()]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="idx + 1" sap2010:WorkflowViewState.IdRef="Assign_14">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:Int32">[idx]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:Int32">[idx + 1]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                </Sequence>
+            </ui:InterruptibleWhile.Body>
+        </ui:InterruptibleWhile>
+        <Assign DisplayName="out_PricedOffers" sap2010:WorkflowViewState.IdRef="Assign_15">
+            <Assign.To>
+                <OutArgument x:TypeArguments="scg:List(jn:JObject)">[out_PricedOffers]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="scg:List(jn:JObject)">[priced]</InArgument>
+            </Assign.Value>
+        </Assign>
+    </Sequence>
+</Activity>

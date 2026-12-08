@@ -1,57 +1,142 @@
-REQUEST ONB-878710 outcome=COMPLETED reasons=[NONE]
-REQUEST ONB-422848 outcome=REJECTED reasons=[START_DATE_IN_PAST]
-REQUEST ONB-814845 outcome=COMPLETED reasons=[NONE]
-REQUEST ONB-468807 outcome=COMPLETED reasons=[NONE]
-REQUEST ONB-587677 outcome=REJECTED reasons=[INVALID_REQUEST]
-REQUEST ONB-760507 outcome=REJECTED reasons=[START_DATE_IN_PAST,MANAGER_INACTIVE]
-RETRY POST /directory/accounts status=500 code=INTERNAL_ERROR attempt=2/3 sleep=1.0s
-RETRY POST /directory/accounts status=500 code=INTERNAL_ERROR attempt=3/3 sleep=1.0s
-REQUEST ONB-801540 outcome=PARTIAL reasons=[ACCOUNT_FAILED]
-RETRY POST /access/grants status=500 code=INTERNAL_ERROR attempt=2/3 sleep=1.0s
-RETRY POST /access/grants status=500 code=INTERNAL_ERROR attempt=3/3 sleep=1.0s
-REQUEST ONB-449893 outcome=PARTIAL reasons=[ACCESS_FAILED]
-REQUEST ONB-711657 outcome=REJECTED reasons=[INVALID_REQUEST]
-REQUEST ONB-184068 outcome=MANUAL_REVIEW reasons=[MANAGER_MISSING]
-REQUEST ONB-191855 outcome=REJECTED reasons=[UNKNOWN_ROLE]
-REQUEST ONB-368274 outcome=MANUAL_REVIEW reasons=[ALREADY_EMPLOYED]
-REQUEST ONB-390077 outcome=COMPLETED reasons=[NONE]
-RETRY POST /directory/accounts status=503 code=SERVICE_UNAVAILABLE attempt=2/3 sleep=1.0s
-RETRY POST /access/grants status=429 code=RATE_LIMITED rate_wait=1/10 sleep=1.0s
-REQUEST ONB-560343 outcome=COMPLETED reasons=[NONE]
-REQUEST ONB-564864 outcome=COMPLETED reasons=[NONE]
-REQUEST ONB-737125 outcome=MANUAL_REVIEW reasons=[SOD_CONFLICT]
-REQUEST ONB-854948 outcome=COMPLETED reasons=[NONE]
-REQUEST ONB-445421 outcome=COMPLETED reasons=[NONE]
-REQUEST ONB-621338 outcome=REJECTED reasons=[UNKNOWN_ROLE,MANAGER_MISSING]
-REQUEST ONB-630363 outcome=COMPLETED reasons=[NONE]
-REQUEST ONB-666493 outcome=REJECTED reasons=[UNKNOWN_DEPARTMENT]
-REQUEST ONB-756735 outcome=COMPLETED reasons=[NONE]
-REQUEST ONB-827681 outcome=MANUAL_REVIEW reasons=[MANAGER_MISSING]
-REQUEST ONB-256692 outcome=REJECTED reasons=[INVALID_CNP]
-RETRY POST /lms/enrollments status=500 code=INTERNAL_ERROR attempt=2/3 sleep=1.0s
-RETRY POST /lms/enrollments status=500 code=INTERNAL_ERROR attempt=3/3 sleep=1.0s
-REQUEST ONB-705445 outcome=PARTIAL reasons=[TRAINING_FAILED]
-REQUEST ONB-926392 outcome=REJECTED reasons=[INVALID_CNP,UNKNOWN_DEPARTMENT]
-RETRY GET /notifications?request_id=ONB-736810 error=URLError attempt=2/3 sleep=1.0s
-REQUEST ONB-736810 outcome=REJECTED reasons=[UNDERAGE]
-REQUEST ONB-407351 outcome=COMPLETED reasons=[NONE]
-REQUEST ONB-700495 outcome=COMPLETED reasons=[NONE]
-RETRY GET /requests/ONB-808228 status=503 code=SERVICE_UNAVAILABLE attempt=2/3 sleep=1.0s
-RETRY POST /lms/enrollments status=500 code=INTERNAL_ERROR attempt=2/3 sleep=1.0s
-RETRY POST /notifications status=503 code=SERVICE_UNAVAILABLE attempt=2/3 sleep=1.0s
-REQUEST ONB-808228 outcome=COMPLETED reasons=[NONE]
-REQUEST ONB-345639 outcome=COMPLETED reasons=[NONE]
-REQUEST ONB-345772 outcome=MANUAL_REVIEW reasons=[MANAGER_INACTIVE]
-REQUEST ONB-497095 outcome=COMPLETED reasons=[NONE]
-REQUEST ONB-595048 outcome=MANUAL_REVIEW reasons=[ROLE_NOT_IN_DEPARTMENT]
-REQUEST ONB-675675 outcome=COMPLETED reasons=[MEETING_NOT_SCHEDULED]
-REQUEST ONB-884869 outcome=COMPLETED reasons=[NONE]
-REQUEST ONB-188721 outcome=MANUAL_REVIEW reasons=[MINOR_EMPLOYEE,SOD_CONFLICT]
-REQUEST ONB-191382 outcome=COMPLETED reasons=[NONE]
-REQUEST ONB-639710 outcome=COMPLETED reasons=[NONE]
-RETRY POST /calendar/meetings status=500 code=INTERNAL_ERROR attempt=2/3 sleep=1.0s
-RETRY POST /calendar/meetings status=500 code=INTERNAL_ERROR attempt=3/3 sleep=1.0s
-REQUEST ONB-746239 outcome=PARTIAL reasons=[MEETING_FAILED]
-REQUEST ONB-237144 outcome=REJECTED reasons=[INVALID_REQUEST]
-REQUEST ONB-360480 outcome=MANUAL_REVIEW reasons=[MINOR_EMPLOYEE]
-REQUEST ONB-445280 outcome=COMPLETED reasons=[NONE]
+Run run_61f633fbc363a67b: project C, suite public, business date 2026-11-16, 12 scenario(s).
+BASE_URL = https://apb.majordom.tech/r/ocaumpGg3F3UILI1ZM65_Q
+$ /usr/bin/python3 /Users/robertgrancsa/.gemini/antigravity/brain/dfde29f5-594d-4c38-b67c-3257a6820866/scratch/run_serverless.py https://apb.majordom.tech/r/ocaumpGg3F3UILI1ZM65_Q
+[serverless] Started UiPath Cloud Serverless job Id=767968648 Key=a58f776c-3dec-48ee-ba7c-9618b0f4b156
+[serverless] Job 767968648 state -> Running
+[serverless] Job 767968648 state -> Successful
+[2026-12-08T20:36:28.9979226Z] [Info] ProiectC_Aprovizionare execution started
+[2026-12-08T20:36:29.0757903Z] [Info] Pornesc Proiect C pe https://apb.majordom.tech/r/ocaumpGg3F3UILI1ZM65_Q
+[2026-12-08T20:36:30.0754666Z] [Info] run_id=run_61f633fbc363a67b; data de lucru=2026-11-16 (Monday)
+[2026-12-08T20:36:30.1758773Z] [Info] Configuratia: {"currency":"RON","horizon_days":30,"price_increase_review_pct":"15.00","max_lead_time_days":{"A":7,"B":14,"C":30},"notification_recipients":{"PROCUREMENT_MANAGER":"achizitii@example.com","WAREHOUSE_MANAGER":"depozit@example.com"}}
+[2026-12-08T20:36:30.4460397Z] [Info] Date incarcate: 44 articole, 24 furnizori, 12 centre de cost, 4 PO, curs EUR=4.9750
+[2026-12-08T20:36:30.9399487Z] [Warn] Reincercare dupa 429 (asteptarea 1/10, 1 s): GET https://apb.majordom.tech/r/ocaumpGg3F3UILI1ZM65_Q/offers?sku=SKU-421611
+[2026-12-08T20:36:32.6266306Z] [Warn] Reincercare 2/3 dupa status 503 (1 s): GET https://apb.majordom.tech/r/ocaumpGg3F3UILI1ZM65_Q/offers?sku=SKU-838111
+[2026-12-08T20:36:34.3733321Z] [Warn] Reincercare 2/3 dupa status 503 (1 s): POST https://apb.majordom.tech/r/ocaumpGg3F3UILI1ZM65_Q/purchase-orders
+[2026-12-08T20:36:35.4020083Z] [Info] PO creata: PO-261116-002 pentru furnizorul SUP-153610 (2 linii)
+[2026-12-08T20:36:35.4275359Z] [Info] PO creata: PO-261116-003 pentru furnizorul SUP-310810 (2 linii)
+[2026-12-08T20:36:35.4530499Z] [Info] PO creata: PO-261116-004 pentru furnizorul SUP-325912 (1 linii)
+[2026-12-08T20:36:35.4787847Z] [Info] PO creata: PO-261116-005 pentru furnizorul SUP-325914 (1 linii)
+[2026-12-08T20:36:35.504771Z] [Info] PO creata: PO-261116-006 pentru furnizorul SUP-467510 (2 linii)
+[2026-12-08T20:36:35.5294787Z] [Info] PO creata: PO-261116-007 pentru furnizorul SUP-467511 (1 linii)
+[2026-12-08T20:36:35.5533014Z] [Info] PO creata: PO-261116-008 pentru furnizorul SUP-587310 (2 linii)
+[2026-12-08T20:36:35.5779221Z] [Info] PO creata: PO-261116-009 pentru furnizorul SUP-587311 (1 linii)
+[2026-12-08T20:36:35.6054973Z] [Info] PO creata: PO-261116-010 pentru furnizorul SUP-608710 (2 linii)
+[2026-12-08T20:36:35.6327422Z] [Info] PO creata: PO-261116-011 pentru furnizorul SUP-666310 (3 linii)
+[2026-12-08T20:36:35.659334Z] [Info] PO creata: PO-261116-012 pentru furnizorul SUP-742710 (1 linii)
+[2026-12-08T20:36:35.6842418Z] [Info] PO creata: PO-261116-013 pentru furnizorul SUP-752611 (1 linii)
+[2026-12-08T20:36:35.7090343Z] [Info] PO creata: PO-261116-014 pentru furnizorul SUP-752612 (2 linii)
+[2026-12-08T20:36:35.7338871Z] [Info] PO creata: PO-261116-015 pentru furnizorul SUP-862010 (1 linii)
+[2026-12-08T20:36:35.7597683Z] [Info] PO creata: PO-261116-016 pentru furnizorul SUP-886610 (3 linii)
+[2026-12-08T20:36:35.783792Z] [Info] PO creata: PO-261116-017 pentru furnizorul SUP-886611 (1 linii)
+[2026-12-08T20:36:35.8064049Z] [Warn] Reincercare 2/3 dupa status 500 (1 s): POST https://apb.majordom.tech/r/ocaumpGg3F3UILI1ZM65_Q/purchase-orders
+[2026-12-08T20:36:36.8331392Z] [Warn] Reincercare 3/3 dupa status 500 (1 s): POST https://apb.majordom.tech/r/ocaumpGg3F3UILI1ZM65_Q/purchase-orders
+[2026-12-08T20:36:37.874707Z] [Warn] Apel esuat dupa 3 incercari (ultimul status 500): POST https://apb.majordom.tech/r/ocaumpGg3F3UILI1ZM65_Q/purchase-orders
+[2026-12-08T20:36:37.8799111Z] [Warn] C-R12: POST /purchase-orders a primit 500 la toate cele 3 incercari pentru furnizorul SUP-967210; trec 2 articole in MANUAL_REVIEW (PO_CREATION_FAILED).
+[2026-12-08T20:36:37.9065293Z] [Info] PO creata: PO-261116-018 pentru furnizorul SUP-967211 (1 linii)
+[2026-12-08T20:36:37.937275Z] [Info] [SKU-202810] ORDER_CREATED reasons=[] po=PO-261116-005
+[2026-12-08T20:36:37.9610108Z] [Info] [SKU-202811] MANUAL_REVIEW reasons=["NO_ELIGIBLE_SUPPLIER"] po=-
+[2026-12-08T20:36:37.9999183Z] [Info] [SKU-202812] ORDER_CREATED reasons=[] po=PO-261116-004
+[2026-12-08T20:36:38.0250329Z] [Info] [SKU-372810] MANUAL_REVIEW reasons=["PO_CREATION_FAILED"] po=-
+[2026-12-08T20:36:38.0503458Z] [Info] [SKU-372811] MANUAL_REVIEW reasons=["PO_CREATION_FAILED"] po=-
+[2026-12-08T20:36:38.0740568Z] [Info] [SKU-372812] ORDER_CREATED reasons=[] po=PO-261116-018
+[2026-12-08T20:36:38.098167Z] [Info] [SKU-412810] MANUAL_REVIEW reasons=["PRICE_INCREASE_REVIEW"] po=-
+[2026-12-08T20:36:38.1229066Z] [Info] [SKU-412811] ORDER_CREATED reasons=[] po=PO-261116-010
+[2026-12-08T20:36:38.147806Z] [Info] [SKU-412812] MANUAL_REVIEW reasons=["PRICE_INCREASE_REVIEW"] po=-
+[2026-12-08T20:36:38.1715687Z] [Info] [SKU-412813] ORDER_CREATED reasons=[] po=PO-261116-010
+[2026-12-08T20:36:38.1982975Z] [Info] [SKU-421610] ORDER_CREATED reasons=[] po=PO-261116-011
+[2026-12-08T20:36:38.2225035Z] [Info] [SKU-421611] MANUAL_REVIEW reasons=["BUDGET_EXCEEDED"] po=-
+[2026-12-08T20:36:38.2463152Z] [Info] [SKU-421612] ORDER_CREATED reasons=[] po=PO-261116-011
+[2026-12-08T20:36:38.2702519Z] [Info] [SKU-421613] ORDER_CREATED reasons=[] po=PO-261116-011
+[2026-12-08T20:36:38.2940142Z] [Info] [SKU-450310] ORDER_CREATED reasons=[] po=PO-261116-016
+[2026-12-08T20:36:38.3179189Z] [Info] [SKU-450311] ORDER_CREATED reasons=[] po=PO-261116-016
+[2026-12-08T20:36:38.3424584Z] [Info] [SKU-450312] ORDER_CREATED reasons=[] po=PO-261116-016
+[2026-12-08T20:36:38.3671868Z] [Info] [SKU-450313] ORDER_CREATED reasons=[] po=PO-261116-017
+[2026-12-08T20:36:38.3863466Z] [Warn] Reincercare dupa 429 (asteptarea 1/10, 1 s): POST https://apb.majordom.tech/r/ocaumpGg3F3UILI1ZM65_Q/replenishment-decisions
+[2026-12-08T20:36:39.4120174Z] [Info] [SKU-450314] NO_ACTION reasons=["ABOVE_REORDER_POINT"] po=-
+[2026-12-08T20:36:39.436311Z] [Info] [SKU-473410] NO_ACTION reasons=["ABOVE_REORDER_POINT"] po=-
+[2026-12-08T20:36:39.4714432Z] [Info] [SKU-473411] ORDER_CREATED reasons=[] po=PO-261116-003
+[2026-12-08T20:36:39.4961979Z] [Info] [SKU-473412] ORDER_CREATED reasons=[] po=PO-261116-003
+[2026-12-08T20:36:39.5207803Z] [Info] [SKU-473413] NO_ACTION reasons=["ABOVE_REORDER_POINT"] po=-
+[2026-12-08T20:36:39.5466499Z] [Info] [SKU-486410] ORDER_CREATED reasons=[] po=PO-261116-013
+[2026-12-08T20:36:39.5726622Z] [Info] [SKU-486411] ORDER_CREATED reasons=[] po=PO-261116-014
+[2026-12-08T20:36:39.5972889Z] [Info] [SKU-486412] ORDER_CREATED reasons=[] po=PO-261116-014
+[2026-12-08T20:36:39.6216941Z] [Info] [SKU-500710] ORDER_CREATED reasons=[] po=PO-261116-006
+[2026-12-08T20:36:39.6478616Z] [Info] [SKU-500711] ORDER_CREATED reasons=[] po=PO-261116-006
+[2026-12-08T20:36:39.6731142Z] [Info] [SKU-500712] ORDER_CREATED reasons=[] po=PO-261116-007
+[2026-12-08T20:36:39.699482Z] [Info] [SKU-500713] MANUAL_REVIEW reasons=["NO_ELIGIBLE_SUPPLIER"] po=-
+[2026-12-08T20:36:39.7239414Z] [Info] [SKU-596910] MANUAL_REVIEW reasons=["NO_ELIGIBLE_SUPPLIER"] po=-
+[2026-12-08T20:36:39.7478772Z] [Info] [SKU-596911] MANUAL_REVIEW reasons=["PRICE_INCREASE_REVIEW","BUDGET_EXCEEDED"] po=-
+[2026-12-08T20:36:39.7730903Z] [Info] [SKU-596912] ORDER_CREATED reasons=[] po=PO-261116-012
+[2026-12-08T20:36:39.8002206Z] [Info] [SKU-596913] MANUAL_REVIEW reasons=["BUDGET_EXCEEDED"] po=-
+[2026-12-08T20:36:39.8249879Z] [Info] [SKU-596914] NO_ACTION reasons=["ITEM_DISCONTINUED"] po=-
+[2026-12-08T20:36:39.8507036Z] [Warn] Reincercare 2/3 dupa status 503 (1 s): POST https://apb.majordom.tech/r/ocaumpGg3F3UILI1ZM65_Q/replenishment-decisions
+[2026-12-08T20:36:40.8937718Z] [Info] [SKU-838110] ORDER_CREATED reasons=[] po=PO-261116-002
+[2026-12-08T20:36:40.9298791Z] [Info] [SKU-838111] ORDER_CREATED reasons=[] po=PO-261116-002
+[2026-12-08T20:36:40.9541418Z] [Info] [SKU-838112] MANUAL_REVIEW reasons=["NO_ELIGIBLE_SUPPLIER"] po=-
+[2026-12-08T20:36:40.9794623Z] [Info] [SKU-986110] ORDER_CREATED reasons=[] po=PO-261116-008
+[2026-12-08T20:36:41.0051604Z] [Info] [SKU-986111] ORDER_CREATED reasons=[] po=PO-261116-008
+[2026-12-08T20:36:41.0298784Z] [Info] [SKU-986112] ORDER_CREATED reasons=[] po=PO-261116-009
+[2026-12-08T20:36:41.0554135Z] [Info] [SKU-987010] ORDER_CREATED reasons=[] po=PO-261116-015
+[2026-12-08T20:36:41.0803614Z] [Info] [SKU-987011] NO_ACTION reasons=["ABOVE_REORDER_POINT"] po=-
+[2026-12-08T20:36:41.1055933Z] [Info] [SKU-987012] NO_ACTION reasons=["ITEM_DISCONTINUED"] po=-
+[2026-12-08T20:36:41.142217Z] [Warn] Reincercare dupa 429 (asteptarea 1/10, 1 s): POST https://apb.majordom.tech/r/ocaumpGg3F3UILI1ZM65_Q/notifications
+[2026-12-08T20:36:42.2061034Z] [Info] Notificare trimisa: PO-261116-002:po_created
+[2026-12-08T20:36:42.2311026Z] [Info] Notificare trimisa: PO-261116-003:po_created
+[2026-12-08T20:36:42.2563271Z] [Info] Notificare trimisa: PO-261116-004:po_created
+[2026-12-08T20:36:42.2815052Z] [Info] Notificare trimisa: PO-261116-005:po_created
+[2026-12-08T20:36:42.3080777Z] [Info] Notificare trimisa: PO-261116-006:po_created
+[2026-12-08T20:36:42.3342148Z] [Info] Notificare trimisa: PO-261116-007:po_created
+[2026-12-08T20:36:42.3739838Z] [Info] Notificare trimisa: PO-261116-008:po_created
+[2026-12-08T20:36:42.3997202Z] [Info] Notificare trimisa: PO-261116-009:po_created
+[2026-12-08T20:36:42.4240838Z] [Info] Notificare trimisa: PO-261116-010:po_created
+[2026-12-08T20:36:42.4512323Z] [Info] Notificare trimisa: PO-261116-011:po_created
+[2026-12-08T20:36:42.478364Z] [Info] Notificare trimisa: PO-261116-012:po_created
+[2026-12-08T20:36:42.5029257Z] [Info] Notificare trimisa: PO-261116-013:po_created
+[2026-12-08T20:36:42.5293399Z] [Info] Notificare trimisa: PO-261116-014:po_created
+[2026-12-08T20:36:42.6115494Z] [Info] Notificare trimisa: PO-261116-015:po_created
+[2026-12-08T20:36:42.6353241Z] [Info] Notificare trimisa: PO-261116-016:po_created
+[2026-12-08T20:36:42.6599113Z] [Info] Notificare trimisa: PO-261116-017:po_created
+[2026-12-08T20:36:42.6870633Z] [Info] Notificare trimisa: PO-261116-018:po_created
+[2026-12-08T20:36:42.712487Z] [Info] Notificare trimisa: SKU-202811:replenishment_review
+[2026-12-08T20:36:42.7382414Z] [Info] Notificare trimisa: SKU-372810:replenishment_review
+[2026-12-08T20:36:42.7634629Z] [Info] Notificare trimisa: SKU-372810:stockout_risk
+[2026-12-08T20:36:42.7834571Z] [Warn] Reincercare dupa 429 (asteptarea 1/10, 1 s): POST https://apb.majordom.tech/r/ocaumpGg3F3UILI1ZM65_Q/notifications
+[2026-12-08T20:36:43.8217826Z] [Info] Notificare trimisa: SKU-372811:replenishment_review
+[2026-12-08T20:36:43.847707Z] [Info] Notificare trimisa: SKU-412810:replenishment_review
+[2026-12-08T20:36:43.8920115Z] [Info] Notificare trimisa: SKU-412810:stockout_risk
+[2026-12-08T20:36:43.9184012Z] [Info] Notificare trimisa: SKU-412812:replenishment_review
+[2026-12-08T20:36:43.9440387Z] [Info] Notificare trimisa: SKU-421611:replenishment_review
+[2026-12-08T20:36:43.9693987Z] [Info] Notificare trimisa: SKU-500713:replenishment_review
+[2026-12-08T20:36:43.9970056Z] [Info] Notificare trimisa: SKU-596910:replenishment_review
+[2026-12-08T20:36:44.0223397Z] [Info] Notificare trimisa: SKU-596910:stockout_risk
+[2026-12-08T20:36:44.0462597Z] [Info] Notificare trimisa: SKU-596911:replenishment_review
+[2026-12-08T20:36:44.0712634Z] [Info] Notificare trimisa: SKU-596911:stockout_risk
+[2026-12-08T20:36:44.0960806Z] [Info] Notificare trimisa: SKU-596913:replenishment_review
+[2026-12-08T20:36:44.1208781Z] [Warn] Reincercare 2/3 dupa status 500 (1 s): POST https://apb.majordom.tech/r/ocaumpGg3F3UILI1ZM65_Q/notifications
+[2026-12-08T20:36:45.1470986Z] [Info] Notificare trimisa: SKU-838112:replenishment_review
+[2026-12-08T20:36:45.1768621Z] [Info] Procesare finalizata pentru run_id=run_61f633fbc363a67b: 44 articole, 17 comenzi create.
+[2026-12-08T20:36:45.1860378Z] [Info] ProiectC_Aprovizionare execution ended
+[serverless] Job Info: Job completed
+The solution exited with code 0 after 24.6s.
+Run run_61f633fbc363a67b  project C  suite public  seed 1  business date 2026-11-16
+TOTAL 12.00 / 12.00  (100.0%)
+
+Category           Score     Max  Scenarios
+rules               8.00    8.00          8
+combined            1.00    1.00          1
+variations          1.00    1.00          1
+robustness          2.00    2.00          2
+
+Scenario  Category           Score     Max  Title
+C-P01     rules               1.00    1.00  The reorder point decides; discontinued items are never ordered
+C-P02     rules               1.00    1.00  Order quantity from pack size, minimum order quantity and price tiers
+C-P03     rules               1.00    1.00  Open purchase orders, the horizon and an order left by an earlier run
+C-P04     rules               1.00    1.00  Only eligible offers compete
+C-P05     rules               1.00    1.00  Cheapest total in RON, then lead time, then on-time rate
+C-P06     rules               1.00    1.00  Price increase review
+C-P07     rules               1.00    1.00  Budget per cost center, consumed in canonical order
+C-P08     rules               1.00    1.00  One purchase order per supplier, lines sorted by sku
+C-P09     variations          1.00    1.00  Missing records, negative positions and offer windows
+C-P10     combined            1.00    1.00  Outcome precedence and the notification matrix
+C-P11     robustness          1.00    1.00  Transient failures are retried without duplicates
+C-P12     robustness          1.00    1.00  A purchase order that cannot be created

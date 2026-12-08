@@ -1,0 +1,244 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="C_R05_OfferEligibility" mva:VisualBasic.Settings="{x:Null}" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1"
+xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+xmlns:jn="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json"
+xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+xmlns:mva="clr-namespace:Microsoft.VisualBasic.Activities;assembly=System.Activities"
+xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib"
+xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib"
+xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=mscorlib"
+xmlns:ui="http://schemas.uipath.com/workflow/activities"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <x:Members>
+        <x:Property Name="in_OffersWithQty" Type="InArgument(scg:List(jn:JObject))" />
+        <x:Property Name="in_SuppliersById" Type="InArgument(scg:Dictionary(x:String, jn:JToken))" />
+        <x:Property Name="in_BusinessDay" Type="InArgument(s:DateTime)" />
+        <x:Property Name="in_MaxLeadTimeDays" Type="InArgument(x:Int32)" />
+        <x:Property Name="out_EligibleOffers" Type="OutArgument(scg:List(jn:JObject))" />
+        <x:Property Name="out_HasEligible" Type="OutArgument(x:Boolean)" />
+        <x:Property Name="out_Outcome" Type="OutArgument(x:String)" />
+        <x:Property Name="out_ReasonCode" Type="OutArgument(x:String)" />
+    </x:Members>
+    <TextExpression.NamespacesForImplementation>
+        <sco:Collection x:TypeArguments="x:String">
+            <x:String>System.Activities</x:String>
+            <x:String>System.Activities.Statements</x:String>
+            <x:String>System.Activities.Expressions</x:String>
+            <x:String>Microsoft.VisualBasic</x:String>
+            <x:String>Microsoft.VisualBasic.Activities</x:String>
+            <x:String>System</x:String>
+            <x:String>System.Collections</x:String>
+            <x:String>System.Collections.Generic</x:String>
+            <x:String>System.Globalization</x:String>
+            <x:String>System.Linq</x:String>
+            <x:String>Newtonsoft.Json.Linq</x:String>
+            <x:String>UiPath.Core</x:String>
+            <x:String>UiPath.Core.Activities</x:String>
+        </sco:Collection>
+    </TextExpression.NamespacesForImplementation>
+    <TextExpression.ReferencesForImplementation>
+        <sco:Collection x:TypeArguments="AssemblyReference">
+            <AssemblyReference>System.Activities</AssemblyReference>
+            <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+            <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+            <AssemblyReference>mscorlib</AssemblyReference>
+            <AssemblyReference>System</AssemblyReference>
+            <AssemblyReference>System.Core</AssemblyReference>
+            <AssemblyReference>System.Linq</AssemblyReference>
+            <AssemblyReference>System.Collections</AssemblyReference>
+            <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+            <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+        </sco:Collection>
+    </TextExpression.ReferencesForImplementation>
+    <Sequence DisplayName="C-R05: Filtreaza ofertele eligibile" sap2010:WorkflowViewState.IdRef="Sequence_1">
+        <Sequence.Variables>
+            <Variable x:TypeArguments="scg:List(jn:JObject)" Name="eligible" />
+            <Variable x:TypeArguments="x:Int32" Name="idx" Default="0" />
+            <Variable x:TypeArguments="jn:JObject" Name="entry" />
+            <Variable x:TypeArguments="jn:JToken" Name="offer" />
+            <Variable x:TypeArguments="x:Int32" Name="qty" />
+            <Variable x:TypeArguments="x:String" Name="supplierId" />
+            <Variable x:TypeArguments="jn:JToken" Name="supplier" />
+            <Variable x:TypeArguments="s:DateTime" Name="validFrom" />
+            <Variable x:TypeArguments="x:String" Name="validToStr" />
+            <Variable x:TypeArguments="x:Boolean" Name="dateValid" />
+            <Variable x:TypeArguments="x:Boolean" Name="isEligible" />
+        </Sequence.Variables>
+        <Assign DisplayName="Initializeaza lista de oferte eligibile" sap2010:WorkflowViewState.IdRef="Assign_1">
+            <Assign.To>
+                <OutArgument x:TypeArguments="scg:List(jn:JObject)">[eligible]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="scg:List(jn:JObject)">[New List(Of JObject)()]</InArgument>
+            </Assign.Value>
+        </Assign>
+        <ui:InterruptibleWhile DisplayName="Verifica eligibilitatea fiecarei oferte" sap2010:WorkflowViewState.IdRef="InterruptibleWhile_1">
+            <ui:InterruptibleWhile.Condition>
+                <VisualBasicValue x:TypeArguments="x:Boolean" ExpressionText="idx &lt; in_OffersWithQty.Count" />
+            </ui:InterruptibleWhile.Condition>
+            <ui:InterruptibleWhile.Body>
+                <Sequence DisplayName="Body oferta" sap2010:WorkflowViewState.IdRef="Sequence_2">
+                    <Assign DisplayName="Intrarea curenta" sap2010:WorkflowViewState.IdRef="Assign_2">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="jn:JObject">[entry]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="jn:JObject">[in_OffersWithQty(idx)]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Oferta" sap2010:WorkflowViewState.IdRef="Assign_3">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="jn:JToken">[offer]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="jn:JToken">[entry("offer")]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Cantitatea calculata" sap2010:WorkflowViewState.IdRef="Assign_4">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:Int32">[qty]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:Int32">[entry.Value(Of Integer)("quantity")]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="supplier_id" sap2010:WorkflowViewState.IdRef="Assign_5">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:String">[supplierId]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:String">[offer.Value(Of String)("supplier_id")]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Furnizorul ofertei" sap2010:WorkflowViewState.IdRef="Assign_6">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="jn:JToken">[supplier]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="jn:JToken">[If(in_SuppliersById.ContainsKey(supplierId), in_SuppliersById(supplierId), Nothing)]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Parseaza valid_from" sap2010:WorkflowViewState.IdRef="Assign_7">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="s:DateTime">[validFrom]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="s:DateTime">[DateTime.ParseExact(offer.Value(Of String)("valid_from"), "yyyy-MM-dd", CultureInfo.InvariantCulture)]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Citeste valid_to (poate fi null)" sap2010:WorkflowViewState.IdRef="Assign_8">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:String">[validToStr]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:String">[offer.Value(Of String)("valid_to")]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Verifica valid_from &lt;= data &lt;= valid_to" sap2010:WorkflowViewState.IdRef="Assign_9">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:Boolean">[dateValid]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:Boolean">[validFrom &lt;= in_BusinessDay AndAlso (String.IsNullOrEmpty(validToStr) OrElse in_BusinessDay &lt;= DateTime.ParseExact(validToStr, "yyyy-MM-dd", CultureInfo.InvariantCulture))]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Verifica toate cele 4 conditii C-R05" sap2010:WorkflowViewState.IdRef="Assign_10">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:Boolean">[isEligible]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:Boolean">[supplier IsNot Nothing AndAlso String.Equals(supplier.Value(Of String)("status"), "ACTIVE", StringComparison.Ordinal) AndAlso dateValid AndAlso offer.Value(Of Integer)("lead_time_days") &lt;= in_MaxLeadTimeDays AndAlso qty &lt;= offer.Value(Of Integer)("max_qty")]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <If DisplayName="Oferta este eligibila?" sap2010:WorkflowViewState.IdRef="If_1">
+                        <If.Condition>
+                            <InArgument x:TypeArguments="x:Boolean">[isEligible]</InArgument>
+                        </If.Condition>
+                        <If.Then>
+                            <Sequence DisplayName="Then: adauga oferta eligibila" sap2010:WorkflowViewState.IdRef="Sequence_3">
+                                <Assign DisplayName="Adauga in eligible" sap2010:WorkflowViewState.IdRef="Assign_11">
+                                    <Assign.To>
+                                        <OutArgument x:TypeArguments="scg:List(jn:JObject)">[eligible]</OutArgument>
+                                    </Assign.To>
+                                    <Assign.Value>
+                                        <InArgument x:TypeArguments="scg:List(jn:JObject)">[eligible.Append(entry).ToList()]</InArgument>
+                                    </Assign.Value>
+                                </Assign>
+                            </Sequence>
+                        </If.Then>
+                    </If>
+                    <Assign DisplayName="idx + 1" sap2010:WorkflowViewState.IdRef="Assign_12">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:Int32">[idx]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:Int32">[idx + 1]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                </Sequence>
+            </ui:InterruptibleWhile.Body>
+        </ui:InterruptibleWhile>
+        <Assign DisplayName="out_EligibleOffers" sap2010:WorkflowViewState.IdRef="Assign_13">
+            <Assign.To>
+                <OutArgument x:TypeArguments="scg:List(jn:JObject)">[out_EligibleOffers]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="scg:List(jn:JObject)">[eligible]</InArgument>
+            </Assign.Value>
+        </Assign>
+        <Assign DisplayName="out_HasEligible" sap2010:WorkflowViewState.IdRef="Assign_14">
+            <Assign.To>
+                <OutArgument x:TypeArguments="x:Boolean">[out_HasEligible]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="x:Boolean">[eligible.Count &gt; 0]</InArgument>
+            </Assign.Value>
+        </Assign>
+        <If DisplayName="Exista cel putin o oferta eligibila?" sap2010:WorkflowViewState.IdRef="If_2">
+            <If.Condition>
+                <InArgument x:TypeArguments="x:Boolean">[Not out_HasEligible]</InArgument>
+            </If.Condition>
+            <If.Then>
+                <Sequence DisplayName="Then: MANUAL_REVIEW / NO_ELIGIBLE_SUPPLIER" sap2010:WorkflowViewState.IdRef="Sequence_4">
+                    <Assign DisplayName="Rezultat MANUAL_REVIEW" sap2010:WorkflowViewState.IdRef="Assign_15">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:String">[out_Outcome]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:String">MANUAL_REVIEW</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Cod NO_ELIGIBLE_SUPPLIER" sap2010:WorkflowViewState.IdRef="Assign_16">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:String">[out_ReasonCode]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:String">NO_ELIGIBLE_SUPPLIER</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                </Sequence>
+            </If.Then>
+            <If.Else>
+                <Sequence DisplayName="Else: exista oferte eligibile" sap2010:WorkflowViewState.IdRef="Sequence_5">
+                    <Assign DisplayName="Fara rezultat inca" sap2010:WorkflowViewState.IdRef="Assign_17">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:String">[out_Outcome]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:String">[String.Empty]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Fara cod inca" sap2010:WorkflowViewState.IdRef="Assign_18">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:String">[out_ReasonCode]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:String">[String.Empty]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                </Sequence>
+            </If.Else>
+        </If>
+    </Sequence>
+</Activity>

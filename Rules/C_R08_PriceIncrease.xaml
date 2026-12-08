@@ -1,0 +1,116 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="C_R08_PriceIncrease" mva:VisualBasic.Settings="{x:Null}" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1"
+xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+xmlns:jn="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json"
+xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+xmlns:mva="clr-namespace:Microsoft.VisualBasic.Activities;assembly=System.Activities"
+xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=mscorlib"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <x:Members>
+        <x:Property Name="in_Item" Type="InArgument(jn:JToken)" />
+        <x:Property Name="in_BestOffer" Type="InArgument(jn:JObject)" />
+        <x:Property Name="in_PriceIncreaseReviewPct" Type="InArgument(x:Decimal)" />
+        <x:Property Name="out_IsPriceIncrease" Type="OutArgument(x:Boolean)" />
+        <x:Property Name="out_ReasonCode" Type="OutArgument(x:String)" />
+    </x:Members>
+    <TextExpression.NamespacesForImplementation>
+        <sco:Collection x:TypeArguments="x:String">
+            <x:String>System.Activities</x:String>
+            <x:String>System.Activities.Statements</x:String>
+            <x:String>System.Activities.Expressions</x:String>
+            <x:String>Microsoft.VisualBasic</x:String>
+            <x:String>Microsoft.VisualBasic.Activities</x:String>
+            <x:String>System</x:String>
+            <x:String>System.Globalization</x:String>
+            <x:String>Newtonsoft.Json.Linq</x:String>
+        </sco:Collection>
+    </TextExpression.NamespacesForImplementation>
+    <TextExpression.ReferencesForImplementation>
+        <sco:Collection x:TypeArguments="AssemblyReference">
+            <AssemblyReference>System.Activities</AssemblyReference>
+            <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+            <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+            <AssemblyReference>mscorlib</AssemblyReference>
+            <AssemblyReference>System</AssemblyReference>
+            <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+        </sco:Collection>
+    </TextExpression.ReferencesForImplementation>
+    <Sequence DisplayName="C-R08: Verifica cresterea de pret fara rotunjire" sap2010:WorkflowViewState.IdRef="Sequence_1">
+        <Sequence.Variables>
+            <Variable x:TypeArguments="x:String" Name="lastPriceStr" />
+            <Variable x:TypeArguments="x:Decimal" Name="lastPrice" />
+            <Variable x:TypeArguments="x:Decimal" Name="unitPrice" />
+            <Variable x:TypeArguments="x:Decimal" Name="rate" />
+        </Sequence.Variables>
+        <Assign DisplayName="Citeste last_purchase_price_ron" sap2010:WorkflowViewState.IdRef="Assign_1">
+            <Assign.To>
+                <OutArgument x:TypeArguments="x:String">[lastPriceStr]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="x:String">[in_Item.Value(Of String)("last_purchase_price_ron")]</InArgument>
+            </Assign.Value>
+        </Assign>
+        <If DisplayName="Exista last_purchase_price_ron?" sap2010:WorkflowViewState.IdRef="If_1">
+            <If.Condition>
+                <InArgument x:TypeArguments="x:Boolean">[Not String.IsNullOrEmpty(lastPriceStr)]</InArgument>
+            </If.Condition>
+            <If.Then>
+                <Sequence DisplayName="Then: compara exact fara rotunjire" sap2010:WorkflowViewState.IdRef="Sequence_2">
+                    <Assign DisplayName="Parseaza last_purchase_price_ron" sap2010:WorkflowViewState.IdRef="Assign_2">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:Decimal">[lastPrice]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:Decimal">[Decimal.Parse(lastPriceStr, CultureInfo.InvariantCulture)]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Parseaza unit_price" sap2010:WorkflowViewState.IdRef="Assign_3">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:Decimal">[unitPrice]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:Decimal">[Decimal.Parse(in_BestOffer.Value(Of String)("unit_price"), CultureInfo.InvariantCulture)]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Parseaza cursul (rate)" sap2010:WorkflowViewState.IdRef="Assign_4">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:Decimal">[rate]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:Decimal">[Decimal.Parse(in_BestOffer.Value(Of String)("rate"), CultureInfo.InvariantCulture)]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="unit_price * rate &gt; last_price * (1 + pct / 100)" sap2010:WorkflowViewState.IdRef="Assign_5">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:Boolean">[out_IsPriceIncrease]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:Boolean">[(unitPrice * rate) &gt; (lastPrice * (1D + in_PriceIncreaseReviewPct / 100D))]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                </Sequence>
+            </If.Then>
+            <If.Else>
+                <Sequence DisplayName="Else: fara pret anterior, trece" sap2010:WorkflowViewState.IdRef="Sequence_3">
+                    <Assign DisplayName="Nu e scumpire" sap2010:WorkflowViewState.IdRef="Assign_6">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:Boolean">[out_IsPriceIncrease]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:Boolean">False</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                </Sequence>
+            </If.Else>
+        </If>
+        <Assign DisplayName="out_ReasonCode" sap2010:WorkflowViewState.IdRef="Assign_7">
+            <Assign.To>
+                <OutArgument x:TypeArguments="x:String">[out_ReasonCode]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="x:String">[If(out_IsPriceIncrease, "PRICE_INCREASE_REVIEW", String.Empty)]</InArgument>
+            </Assign.Value>
+        </Assign>
+    </Sequence>
+</Activity>

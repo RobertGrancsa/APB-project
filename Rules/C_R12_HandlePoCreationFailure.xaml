@@ -1,0 +1,100 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="C_R12_HandlePoCreationFailure" mva:VisualBasic.Settings="{x:Null}" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1"
+xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+xmlns:jn="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json"
+xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+xmlns:mva="clr-namespace:Microsoft.VisualBasic.Activities;assembly=System.Activities"
+xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib"
+xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=mscorlib"
+xmlns:ui="http://schemas.uipath.com/workflow/activities"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <x:Members>
+        <x:Property Name="in_SupplierId" Type="InArgument(x:String)" />
+        <x:Property Name="in_FailedSkus" Type="InArgument(scg:List(x:String))" />
+        <x:Property Name="in_DecisionsBySku" Type="InArgument(scg:Dictionary(x:String, jn:JObject))" />
+    </x:Members>
+    <TextExpression.NamespacesForImplementation>
+        <sco:Collection x:TypeArguments="x:String">
+            <x:String>System.Activities</x:String>
+            <x:String>System.Activities.Statements</x:String>
+            <x:String>System.Activities.Expressions</x:String>
+            <x:String>Microsoft.VisualBasic</x:String>
+            <x:String>Microsoft.VisualBasic.Activities</x:String>
+            <x:String>System</x:String>
+            <x:String>System.Collections</x:String>
+            <x:String>System.Collections.Generic</x:String>
+            <x:String>System.Linq</x:String>
+            <x:String>Newtonsoft.Json.Linq</x:String>
+            <x:String>UiPath.Core</x:String>
+            <x:String>UiPath.Core.Activities</x:String>
+        </sco:Collection>
+    </TextExpression.NamespacesForImplementation>
+    <TextExpression.ReferencesForImplementation>
+        <sco:Collection x:TypeArguments="AssemblyReference">
+            <AssemblyReference>System.Activities</AssemblyReference>
+            <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+            <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+            <AssemblyReference>mscorlib</AssemblyReference>
+            <AssemblyReference>System</AssemblyReference>
+            <AssemblyReference>System.Core</AssemblyReference>
+            <AssemblyReference>System.Linq</AssemblyReference>
+            <AssemblyReference>System.Collections</AssemblyReference>
+            <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+            <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+        </sco:Collection>
+    </TextExpression.ReferencesForImplementation>
+    <Sequence DisplayName="C-R12: Trateaza esecul definitiv (500 x3) la crearea comenzii" sap2010:WorkflowViewState.IdRef="Sequence_1">
+        <Sequence.Variables>
+            <Variable x:TypeArguments="x:Int32" Name="idx" Default="0" />
+            <Variable x:TypeArguments="x:String" Name="sku" />
+            <Variable x:TypeArguments="jn:JObject" Name="prev" />
+        </Sequence.Variables>
+        <ui:LogMessage Level="Warn" DisplayName="Log: C-R12 esec creare PO" sap2010:WorkflowViewState.IdRef="LogMessage_1">
+            <ui:LogMessage.Message>
+                <InArgument x:TypeArguments="x:Object">["C-R12: POST /purchase-orders a primit 500 la toate cele 3 incercari pentru furnizorul " &amp; in_SupplierId &amp; "; trec " &amp; in_FailedSkus.Count.ToString() &amp; " articole in MANUAL_REVIEW (PO_CREATION_FAILED)."]</InArgument>
+            </ui:LogMessage.Message>
+        </ui:LogMessage>
+        <ui:InterruptibleWhile DisplayName="Actualizeaza deciziile articolelor din comanda esuata" sap2010:WorkflowViewState.IdRef="InterruptibleWhile_1">
+            <ui:InterruptibleWhile.Condition>
+                <VisualBasicValue x:TypeArguments="x:Boolean" ExpressionText="idx &lt; in_FailedSkus.Count" />
+            </ui:InterruptibleWhile.Condition>
+            <ui:InterruptibleWhile.Body>
+                <Sequence DisplayName="Body sku esuat" sap2010:WorkflowViewState.IdRef="Sequence_2">
+                    <Assign DisplayName="SKU curent" sap2010:WorkflowViewState.IdRef="Assign_1">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:String">[sku]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:String">[in_FailedSkus(idx)]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Decizia curenta din memorie" sap2010:WorkflowViewState.IdRef="Assign_2">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="jn:JObject">[prev]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="jn:JObject">[in_DecisionsBySku(sku)]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Schimba in MANUAL_REVIEW / PO_CREATION_FAILED pastrand oferta aleasa si po_number null" sap2010:WorkflowViewState.IdRef="Assign_3">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="jn:JObject">[in_DecisionsBySku(sku)]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="jn:JObject">[New JObject(New JProperty("sku", sku), New JProperty("outcome", "MANUAL_REVIEW"), New JProperty("reason_codes", New JArray(New Object() {"PO_CREATION_FAILED"})), New JProperty("supplier_id", prev.Value(Of String)("supplier_id")), New JProperty("quantity", prev.Value(Of Integer)("quantity")), New JProperty("unit_price", prev.Value(Of String)("unit_price")), New JProperty("currency", prev.Value(Of String)("currency")), New JProperty("total_cost_ron", prev.Value(Of String)("total_cost_ron")), New JProperty("po_number", JValue.CreateNull()))]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="idx + 1" sap2010:WorkflowViewState.IdRef="Assign_4">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:Int32">[idx]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:Int32">[idx + 1]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                </Sequence>
+            </ui:InterruptibleWhile.Body>
+        </ui:InterruptibleWhile>
+    </Sequence>
+</Activity>

@@ -1,0 +1,6 @@
+{
+  "Name": "ProiectC_Aprovizionare",
+  "ProjectType": "Process",
+  "Description": "Proiect C - Aprovizionare si stocuri (Faza 2, UiPath Cross-platform VB)",
+  "MainFile": "Main.xaml"
+}

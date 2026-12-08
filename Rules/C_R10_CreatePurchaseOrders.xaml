@@ -1,0 +1,291 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="C_R10_CreatePurchaseOrders" mva:VisualBasic.Settings="{x:Null}" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1"
+xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+xmlns:jn="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json"
+xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+xmlns:mva="clr-namespace:Microsoft.VisualBasic.Activities;assembly=System.Activities"
+xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib"
+xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib"
+xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=mscorlib"
+xmlns:ui="http://schemas.uipath.com/workflow/activities"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <x:Members>
+        <x:Property Name="in_BaseUrl" Type="InArgument(x:String)" />
+        <x:Property Name="in_DecisionsBySku" Type="InArgument(scg:Dictionary(x:String, jn:JObject))" />
+        <x:Property Name="out_CreatedPos" Type="OutArgument(scg:List(jn:JObject))" />
+    </x:Members>
+    <TextExpression.NamespacesForImplementation>
+        <sco:Collection x:TypeArguments="x:String">
+            <x:String>System.Activities</x:String>
+            <x:String>System.Activities.Statements</x:String>
+            <x:String>System.Activities.Expressions</x:String>
+            <x:String>Microsoft.VisualBasic</x:String>
+            <x:String>Microsoft.VisualBasic.Activities</x:String>
+            <x:String>System</x:String>
+            <x:String>System.Collections</x:String>
+            <x:String>System.Collections.Generic</x:String>
+            <x:String>System.Linq</x:String>
+            <x:String>Newtonsoft.Json</x:String>
+            <x:String>Newtonsoft.Json.Linq</x:String>
+            <x:String>UiPath.Core</x:String>
+            <x:String>UiPath.Core.Activities</x:String>
+        </sco:Collection>
+    </TextExpression.NamespacesForImplementation>
+    <TextExpression.ReferencesForImplementation>
+        <sco:Collection x:TypeArguments="AssemblyReference">
+            <AssemblyReference>System.Activities</AssemblyReference>
+            <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+            <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+            <AssemblyReference>mscorlib</AssemblyReference>
+            <AssemblyReference>System</AssemblyReference>
+            <AssemblyReference>System.Core</AssemblyReference>
+            <AssemblyReference>System.Linq</AssemblyReference>
+            <AssemblyReference>System.Collections</AssemblyReference>
+            <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+            <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+        </sco:Collection>
+    </TextExpression.ReferencesForImplementation>
+    <Sequence DisplayName="C-R10: Creeaza cate o comanda de achizitie per furnizor (linii sortate dupa sku)" sap2010:WorkflowViewState.IdRef="Sequence_1">
+        <Sequence.Variables>
+            <Variable x:TypeArguments="scg:List(x:String)" Name="supplierIds" />
+            <Variable x:TypeArguments="scg:List(jn:JObject)" Name="createdPos" />
+            <Variable x:TypeArguments="x:Int32" Name="supIdx" Default="0" />
+            <Variable x:TypeArguments="x:String" Name="supplierId" />
+            <Variable x:TypeArguments="scg:List(jn:JObject)" Name="supDecisions" />
+            <Variable x:TypeArguments="scg:List(jn:JObject)" Name="lineObjs" />
+            <Variable x:TypeArguments="x:String" Name="poBody" />
+            <Variable x:TypeArguments="x:Int32" Name="status" />
+            <Variable x:TypeArguments="x:String" Name="respBody" />
+            <Variable x:TypeArguments="jn:JToken" Name="respJson" />
+            <Variable x:TypeArguments="x:Boolean" Name="failed" />
+            <Variable x:TypeArguments="x:Boolean" Name="allAttempts500" />
+            <Variable x:TypeArguments="x:String" Name="poNumber" />
+            <Variable x:TypeArguments="x:Int32" Name="decIdx" Default="0" />
+            <Variable x:TypeArguments="jn:JObject" Name="prev" />
+            <Variable x:TypeArguments="x:String" Name="sku" />
+            <Variable x:TypeArguments="scg:List(x:String)" Name="failedSkus" />
+        </Sequence.Variables>
+        <Assign DisplayName="Extrage furnizorii distincti cu articole ORDER_CREATED (sortati)" sap2010:WorkflowViewState.IdRef="Assign_1">
+            <Assign.To>
+                <OutArgument x:TypeArguments="scg:List(x:String)">[supplierIds]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="scg:List(x:String)">[in_DecisionsBySku.Values.Where(Function(d) String.Equals(d.Value(Of String)("outcome"), "ORDER_CREATED", StringComparison.Ordinal)).Select(Function(d) d.Value(Of String)("supplier_id")).Distinct(StringComparer.Ordinal).OrderBy(Function(s) s, StringComparer.Ordinal).ToList()]</InArgument>
+            </Assign.Value>
+        </Assign>
+        <Assign DisplayName="Initializeaza lista comenzilor create" sap2010:WorkflowViewState.IdRef="Assign_2">
+            <Assign.To>
+                <OutArgument x:TypeArguments="scg:List(jn:JObject)">[createdPos]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="scg:List(jn:JObject)">[New List(Of JObject)()]</InArgument>
+            </Assign.Value>
+        </Assign>
+        <ui:InterruptibleWhile DisplayName="Trimite POST /purchase-orders pentru fiecare furnizor" sap2010:WorkflowViewState.IdRef="InterruptibleWhile_1">
+            <ui:InterruptibleWhile.Condition>
+                <VisualBasicValue x:TypeArguments="x:Boolean" ExpressionText="supIdx &lt; supplierIds.Count" />
+            </ui:InterruptibleWhile.Condition>
+            <ui:InterruptibleWhile.Body>
+                <Sequence DisplayName="Body furnizor" sap2010:WorkflowViewState.IdRef="Sequence_2">
+                    <Assign DisplayName="Furnizorul curent" sap2010:WorkflowViewState.IdRef="Assign_3">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:String">[supplierId]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:String">[supplierIds(supIdx)]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Articolele ORDER_CREATED ale furnizorului, sortate dupa sku" sap2010:WorkflowViewState.IdRef="Assign_4">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="scg:List(jn:JObject)">[supDecisions]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="scg:List(jn:JObject)">[in_DecisionsBySku.Values.Where(Function(d) String.Equals(d.Value(Of String)("outcome"), "ORDER_CREATED", StringComparison.Ordinal) AndAlso String.Equals(d.Value(Of String)("supplier_id"), supplierId, StringComparison.Ordinal)).OrderBy(Function(d) d.Value(Of String)("sku"), StringComparer.Ordinal).ToList()]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Construieste liniile PO (sku, quantity)" sap2010:WorkflowViewState.IdRef="Assign_5">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="scg:List(jn:JObject)">[lineObjs]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="scg:List(jn:JObject)">[supDecisions.Select(Function(d) New JObject(New JProperty("sku", d.Value(Of String)("sku")), New JProperty("quantity", d.Value(Of Integer)("quantity")))).ToList()]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Construieste corpul JSON POST /purchase-orders" sap2010:WorkflowViewState.IdRef="Assign_6">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:String">[poBody]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:String">[New JObject(New JProperty("supplier_id", supplierId), New JProperty("lines", New JArray(CType(lineObjs, Object)))).ToString(Formatting.None)]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <ui:InvokeWorkflowFile DisplayName="POST /purchase-orders" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" WorkflowFileName="HubRequest.xaml" UnSafe="False">
+                        <ui:InvokeWorkflowFile.Arguments>
+                            <InArgument x:TypeArguments="x:String" x:Key="in_Method">POST</InArgument>
+                            <InArgument x:TypeArguments="x:String" x:Key="in_Url">[in_BaseUrl &amp; "/purchase-orders"]</InArgument>
+                            <InArgument x:TypeArguments="x:String" x:Key="in_Body">[poBody]</InArgument>
+                            <InArgument x:TypeArguments="x:String" x:Key="in_IdempotencyKey">[supplierId &amp; ":po"]</InArgument>
+                            <OutArgument x:TypeArguments="x:Int32" x:Key="out_StatusCode">[status]</OutArgument>
+                            <OutArgument x:TypeArguments="x:String" x:Key="out_Body">[respBody]</OutArgument>
+                            <OutArgument x:TypeArguments="jn:JToken" x:Key="out_Json">[respJson]</OutArgument>
+                            <OutArgument x:TypeArguments="x:Boolean" x:Key="out_Failed">[failed]</OutArgument>
+                            <OutArgument x:TypeArguments="x:Boolean" x:Key="out_AllAttempts500">[allAttempts500]</OutArgument>
+                        </ui:InvokeWorkflowFile.Arguments>
+                    </ui:InvokeWorkflowFile>
+                    <If DisplayName="POST /purchase-orders a reusit?" sap2010:WorkflowViewState.IdRef="If_1">
+                        <If.Condition>
+                            <InArgument x:TypeArguments="x:Boolean">[(Not failed) AndAlso (status = 201 OrElse status = 200) AndAlso respJson IsNot Nothing]</InArgument>
+                        </If.Condition>
+                        <If.Then>
+                            <Sequence DisplayName="Then: asociaza po_number deciziilor furnizorului" sap2010:WorkflowViewState.IdRef="Sequence_3">
+                                <Assign DisplayName="Citeste po_number din raspuns" sap2010:WorkflowViewState.IdRef="Assign_7">
+                                    <Assign.To>
+                                        <OutArgument x:TypeArguments="x:String">[poNumber]</OutArgument>
+                                    </Assign.To>
+                                    <Assign.Value>
+                                        <InArgument x:TypeArguments="x:String">[respJson.Value(Of String)("po_number")]</InArgument>
+                                    </Assign.Value>
+                                </Assign>
+                                <If DisplayName="po_number este prezent?" sap2010:WorkflowViewState.IdRef="If_2">
+                                    <If.Condition>
+                                        <InArgument x:TypeArguments="x:Boolean">[String.IsNullOrEmpty(poNumber)]</InArgument>
+                                    </If.Condition>
+                                    <If.Then>
+                                        <Sequence DisplayName="Then: lipseste po_number" sap2010:WorkflowViewState.IdRef="Sequence_4">
+                                            <Throw DisplayName="Raspuns invalid PO" sap2010:WorkflowViewState.IdRef="Throw_1">
+                                                <Throw.Exception>
+                                                    <InArgument x:TypeArguments="s:Exception">[New Exception("POST /purchase-orders nu a intors po_number pentru " &amp; supplierId &amp; ": " &amp; respBody)]</InArgument>
+                                                </Throw.Exception>
+                                            </Throw>
+                                        </Sequence>
+                                    </If.Then>
+                                </If>
+                                <Assign DisplayName="Reset decIdx" sap2010:WorkflowViewState.IdRef="Assign_8">
+                                    <Assign.To>
+                                        <OutArgument x:TypeArguments="x:Int32">[decIdx]</OutArgument>
+                                    </Assign.To>
+                                    <Assign.Value>
+                                        <InArgument x:TypeArguments="x:Int32">0</InArgument>
+                                    </Assign.Value>
+                                </Assign>
+                                <ui:InterruptibleWhile DisplayName="Completeaza po_number in deciziile articolelor" sap2010:WorkflowViewState.IdRef="InterruptibleWhile_2">
+                                    <ui:InterruptibleWhile.Condition>
+                                        <VisualBasicValue x:TypeArguments="x:Boolean" ExpressionText="decIdx &lt; supDecisions.Count" />
+                                    </ui:InterruptibleWhile.Condition>
+                                    <ui:InterruptibleWhile.Body>
+                                        <Sequence DisplayName="Body actualizare po_number" sap2010:WorkflowViewState.IdRef="Sequence_5">
+                                            <Assign DisplayName="Decizia curenta" sap2010:WorkflowViewState.IdRef="Assign_9">
+                                                <Assign.To>
+                                                    <OutArgument x:TypeArguments="jn:JObject">[prev]</OutArgument>
+                                                </Assign.To>
+                                                <Assign.Value>
+                                                    <InArgument x:TypeArguments="jn:JObject">[supDecisions(decIdx)]</InArgument>
+                                                </Assign.Value>
+                                            </Assign>
+                                            <Assign DisplayName="SKU curent" sap2010:WorkflowViewState.IdRef="Assign_10">
+                                                <Assign.To>
+                                                    <OutArgument x:TypeArguments="x:String">[sku]</OutArgument>
+                                                </Assign.To>
+                                                <Assign.Value>
+                                                    <InArgument x:TypeArguments="x:String">[prev.Value(Of String)("sku")]</InArgument>
+                                                </Assign.Value>
+                                            </Assign>
+                                            <Assign DisplayName="Actualizeaza po_number pe decizie" sap2010:WorkflowViewState.IdRef="Assign_11">
+                                                <Assign.To>
+                                                    <OutArgument x:TypeArguments="jn:JObject">[in_DecisionsBySku(sku)]</OutArgument>
+                                                </Assign.To>
+                                                <Assign.Value>
+                                                    <InArgument x:TypeArguments="jn:JObject">[New JObject(New JProperty("sku", sku), New JProperty("outcome", "ORDER_CREATED"), New JProperty("reason_codes", New JArray()), New JProperty("supplier_id", prev.Value(Of String)("supplier_id")), New JProperty("quantity", prev.Value(Of Integer)("quantity")), New JProperty("unit_price", prev.Value(Of String)("unit_price")), New JProperty("currency", prev.Value(Of String)("currency")), New JProperty("total_cost_ron", prev.Value(Of String)("total_cost_ron")), New JProperty("po_number", poNumber))]</InArgument>
+                                                </Assign.Value>
+                                            </Assign>
+                                            <Assign DisplayName="decIdx + 1" sap2010:WorkflowViewState.IdRef="Assign_12">
+                                                <Assign.To>
+                                                    <OutArgument x:TypeArguments="x:Int32">[decIdx]</OutArgument>
+                                                </Assign.To>
+                                                <Assign.Value>
+                                                    <InArgument x:TypeArguments="x:Int32">[decIdx + 1]</InArgument>
+                                                </Assign.Value>
+                                            </Assign>
+                                        </Sequence>
+                                    </ui:InterruptibleWhile.Body>
+                                </ui:InterruptibleWhile>
+                                <Assign DisplayName="Adauga comanda in lista comenzilor create" sap2010:WorkflowViewState.IdRef="Assign_13">
+                                    <Assign.To>
+                                        <OutArgument x:TypeArguments="scg:List(jn:JObject)">[createdPos]</OutArgument>
+                                    </Assign.To>
+                                    <Assign.Value>
+                                        <InArgument x:TypeArguments="scg:List(jn:JObject)">[createdPos.Append(New JObject(New JProperty("po_number", poNumber), New JProperty("supplier_id", supplierId))).ToList()]</InArgument>
+                                    </Assign.Value>
+                                </Assign>
+                                <ui:LogMessage Level="Info" DisplayName="Log: PO creata" sap2010:WorkflowViewState.IdRef="LogMessage_1">
+                                    <ui:LogMessage.Message>
+                                        <InArgument x:TypeArguments="x:Object">["PO creata: " &amp; poNumber &amp; " pentru furnizorul " &amp; supplierId &amp; " (" &amp; supDecisions.Count.ToString() &amp; " linii)"]</InArgument>
+                                    </ui:LogMessage.Message>
+                                </ui:LogMessage>
+                            </Sequence>
+                        </If.Then>
+                        <If.Else>
+                            <Sequence DisplayName="Else: verifica C-R12 (500 la toate cele 3 incercari)" sap2010:WorkflowViewState.IdRef="Sequence_6">
+                                <If DisplayName="Toate cele 3 incercari au fost HTTP 500?" sap2010:WorkflowViewState.IdRef="If_3">
+                                    <If.Condition>
+                                        <InArgument x:TypeArguments="x:Boolean">[failed AndAlso allAttempts500]</InArgument>
+                                    </If.Condition>
+                                    <If.Then>
+                                        <Sequence DisplayName="Then: aplica regula C-R12" sap2010:WorkflowViewState.IdRef="Sequence_7">
+                                            <Assign DisplayName="Extrage lista de sku afectate" sap2010:WorkflowViewState.IdRef="Assign_14">
+                                                <Assign.To>
+                                                    <OutArgument x:TypeArguments="scg:List(x:String)">[failedSkus]</OutArgument>
+                                                </Assign.To>
+                                                <Assign.Value>
+                                                    <InArgument x:TypeArguments="scg:List(x:String)">[supDecisions.Select(Function(d) d.Value(Of String)("sku")).ToList()]</InArgument>
+                                                </Assign.Value>
+                                            </Assign>
+                                            <ui:InvokeWorkflowFile DisplayName="C-R12: PO_CREATION_FAILED" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2" WorkflowFileName="Rules/C_R12_HandlePoCreationFailure.xaml" UnSafe="False">
+                                                <ui:InvokeWorkflowFile.Arguments>
+                                                    <InArgument x:TypeArguments="x:String" x:Key="in_SupplierId">[supplierId]</InArgument>
+                                                    <InArgument x:TypeArguments="scg:List(x:String)" x:Key="in_FailedSkus">[failedSkus]</InArgument>
+                                                    <InArgument x:TypeArguments="scg:Dictionary(x:String, jn:JObject)" x:Key="in_DecisionsBySku">[in_DecisionsBySku]</InArgument>
+                                                </ui:InvokeWorkflowFile.Arguments>
+                                            </ui:InvokeWorkflowFile>
+                                        </Sequence>
+                                    </If.Then>
+                                    <If.Else>
+                                        <Sequence DisplayName="Else: eroare ne-C-R12 (503/timeout/422), opresc robotul" sap2010:WorkflowViewState.IdRef="Sequence_8">
+                                            <ui:LogMessage Level="Error" DisplayName="Log: eroare fatala POST /purchase-orders" sap2010:WorkflowViewState.IdRef="LogMessage_2">
+                                                <ui:LogMessage.Message>
+                                                    <InArgument x:TypeArguments="x:Object">["POST /purchase-orders a esuat (nu este C-R12) pentru " &amp; supplierId &amp; ": status=" &amp; status.ToString() &amp; " body=" &amp; respBody]</InArgument>
+                                                </ui:LogMessage.Message>
+                                            </ui:LogMessage>
+                                            <Throw DisplayName="Opresc robotul la eroare POST /purchase-orders" sap2010:WorkflowViewState.IdRef="Throw_2">
+                                                <Throw.Exception>
+                                                    <InArgument x:TypeArguments="s:Exception">[New Exception("POST /purchase-orders a esuat pentru " &amp; supplierId &amp; ": status=" &amp; status.ToString() &amp; " " &amp; respBody)]</InArgument>
+                                                </Throw.Exception>
+                                            </Throw>
+                                        </Sequence>
+                                    </If.Else>
+                                </If>
+                            </Sequence>
+                        </If.Else>
+                    </If>
+                    <Assign DisplayName="supIdx + 1" sap2010:WorkflowViewState.IdRef="Assign_15">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:Int32">[supIdx]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:Int32">[supIdx + 1]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                </Sequence>
+            </ui:InterruptibleWhile.Body>
+        </ui:InterruptibleWhile>
+        <Assign DisplayName="out_CreatedPos" sap2010:WorkflowViewState.IdRef="Assign_16">
+            <Assign.To>
+                <OutArgument x:TypeArguments="scg:List(jn:JObject)">[out_CreatedPos]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="scg:List(jn:JObject)">[createdPos]</InArgument>
+            </Assign.Value>
+        </Assign>
+    </Sequence>
+</Activity>

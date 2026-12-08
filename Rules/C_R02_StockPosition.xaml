@@ -1,0 +1,225 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="C_R02_StockPosition" mva:VisualBasic.Settings="{x:Null}" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1"
+xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+xmlns:jn="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json"
+xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+xmlns:mva="clr-namespace:Microsoft.VisualBasic.Activities;assembly=System.Activities"
+xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib"
+xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib"
+xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=mscorlib"
+xmlns:ui="http://schemas.uipath.com/workflow/activities"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <x:Members>
+        <x:Property Name="in_Sku" Type="InArgument(x:String)" />
+        <x:Property Name="in_StockBySku" Type="InArgument(scg:Dictionary(x:String, jn:JToken))" />
+        <x:Property Name="in_ExternalOrders" Type="InArgument(scg:List(jn:JToken))" />
+        <x:Property Name="in_BusinessDay" Type="InArgument(s:DateTime)" />
+        <x:Property Name="in_HorizonDays" Type="InArgument(x:Int32)" />
+        <x:Property Name="out_StockPosition" Type="OutArgument(x:Int32)" />
+        <x:Property Name="out_Incoming" Type="OutArgument(x:Int32)" />
+    </x:Members>
+    <TextExpression.NamespacesForImplementation>
+        <sco:Collection x:TypeArguments="x:String">
+            <x:String>System.Activities</x:String>
+            <x:String>System.Activities.Statements</x:String>
+            <x:String>System.Activities.Expressions</x:String>
+            <x:String>Microsoft.VisualBasic</x:String>
+            <x:String>Microsoft.VisualBasic.Activities</x:String>
+            <x:String>System</x:String>
+            <x:String>System.Collections</x:String>
+            <x:String>System.Collections.Generic</x:String>
+            <x:String>System.Globalization</x:String>
+            <x:String>System.Linq</x:String>
+            <x:String>Newtonsoft.Json.Linq</x:String>
+            <x:String>UiPath.Core</x:String>
+            <x:String>UiPath.Core.Activities</x:String>
+        </sco:Collection>
+    </TextExpression.NamespacesForImplementation>
+    <TextExpression.ReferencesForImplementation>
+        <sco:Collection x:TypeArguments="AssemblyReference">
+            <AssemblyReference>System.Activities</AssemblyReference>
+            <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+            <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+            <AssemblyReference>mscorlib</AssemblyReference>
+            <AssemblyReference>System</AssemblyReference>
+            <AssemblyReference>System.Core</AssemblyReference>
+            <AssemblyReference>System.Linq</AssemblyReference>
+            <AssemblyReference>System.Collections</AssemblyReference>
+            <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+            <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+        </sco:Collection>
+    </TextExpression.ReferencesForImplementation>
+    <Sequence DisplayName="C-R02: Calculeaza pozitia de stoc (on_hand - reserved + incoming)" sap2010:WorkflowViewState.IdRef="Sequence_1">
+        <Sequence.Variables>
+            <Variable x:TypeArguments="x:Int32" Name="onHand" Default="0" />
+            <Variable x:TypeArguments="x:Int32" Name="reserved" Default="0" />
+            <Variable x:TypeArguments="x:Int32" Name="incoming" Default="0" />
+            <Variable x:TypeArguments="s:DateTime" Name="horizonEnd" />
+            <Variable x:TypeArguments="x:Int32" Name="poIdx" Default="0" />
+            <Variable x:TypeArguments="jn:JToken" Name="po" />
+            <Variable x:TypeArguments="scg:List(jn:JToken)" Name="lines" />
+            <Variable x:TypeArguments="x:Int32" Name="lineIdx" Default="0" />
+            <Variable x:TypeArguments="jn:JToken" Name="line" />
+            <Variable x:TypeArguments="s:DateTime" Name="etaDate" />
+        </Sequence.Variables>
+        <If DisplayName="Exista inregistrare de stoc pentru sku?" sap2010:WorkflowViewState.IdRef="If_1">
+            <If.Condition>
+                <InArgument x:TypeArguments="x:Boolean">[in_StockBySku.ContainsKey(in_Sku)]</InArgument>
+            </If.Condition>
+            <If.Then>
+                <Sequence DisplayName="Then: citeste on_hand si reserved" sap2010:WorkflowViewState.IdRef="Sequence_2">
+                    <Assign DisplayName="on_hand" sap2010:WorkflowViewState.IdRef="Assign_1">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:Int32">[onHand]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:Int32">[in_StockBySku(in_Sku).Value(Of Integer)("on_hand")]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="reserved" sap2010:WorkflowViewState.IdRef="Assign_2">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:Int32">[reserved]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:Int32">[in_StockBySku(in_Sku).Value(Of Integer)("reserved")]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                </Sequence>
+            </If.Then>
+        </If>
+        <Assign DisplayName="Limita orizontului: business_date + horizon_days (inclusiv)" sap2010:WorkflowViewState.IdRef="Assign_3">
+            <Assign.To>
+                <OutArgument x:TypeArguments="s:DateTime">[horizonEnd]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="s:DateTime">[in_BusinessDay.AddDays(in_HorizonDays)]</InArgument>
+            </Assign.Value>
+        </Assign>
+        <ui:InterruptibleWhile DisplayName="Parcurge comenzile externe" sap2010:WorkflowViewState.IdRef="InterruptibleWhile_1">
+            <ui:InterruptibleWhile.Condition>
+                <VisualBasicValue x:TypeArguments="x:Boolean" ExpressionText="poIdx &lt; in_ExternalOrders.Count" />
+            </ui:InterruptibleWhile.Condition>
+            <ui:InterruptibleWhile.Body>
+                <Sequence DisplayName="Body PO" sap2010:WorkflowViewState.IdRef="Sequence_3">
+                    <Assign DisplayName="Comanda curenta" sap2010:WorkflowViewState.IdRef="Assign_4">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="jn:JToken">[po]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="jn:JToken">[in_ExternalOrders(poIdx)]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <If DisplayName="Comanda are status OPEN?" sap2010:WorkflowViewState.IdRef="If_2">
+                        <If.Condition>
+                            <InArgument x:TypeArguments="x:Boolean">[String.Equals(po.Value(Of String)("status"), "OPEN", StringComparison.Ordinal)]</InArgument>
+                        </If.Condition>
+                        <If.Then>
+                            <Sequence DisplayName="Then: parcurge liniile comenzii OPEN" sap2010:WorkflowViewState.IdRef="Sequence_4">
+                                <Assign DisplayName="Liniile comenzii" sap2010:WorkflowViewState.IdRef="Assign_5">
+                                    <Assign.To>
+                                        <OutArgument x:TypeArguments="scg:List(jn:JToken)">[lines]</OutArgument>
+                                    </Assign.To>
+                                    <Assign.Value>
+                                        <InArgument x:TypeArguments="scg:List(jn:JToken)">[If(po("lines") Is Nothing, New List(Of JToken)(), po("lines").Children().Cast(Of JToken)().ToList())]</InArgument>
+                                    </Assign.Value>
+                                </Assign>
+                                <Assign DisplayName="Reset index linie" sap2010:WorkflowViewState.IdRef="Assign_6">
+                                    <Assign.To>
+                                        <OutArgument x:TypeArguments="x:Int32">[lineIdx]</OutArgument>
+                                    </Assign.To>
+                                    <Assign.Value>
+                                        <InArgument x:TypeArguments="x:Int32">0</InArgument>
+                                    </Assign.Value>
+                                </Assign>
+                                <ui:InterruptibleWhile DisplayName="Parcurge liniile PO" sap2010:WorkflowViewState.IdRef="InterruptibleWhile_2">
+                                    <ui:InterruptibleWhile.Condition>
+                                        <VisualBasicValue x:TypeArguments="x:Boolean" ExpressionText="lineIdx &lt; lines.Count" />
+                                    </ui:InterruptibleWhile.Condition>
+                                    <ui:InterruptibleWhile.Body>
+                                        <Sequence DisplayName="Body linie" sap2010:WorkflowViewState.IdRef="Sequence_5">
+                                            <Assign DisplayName="Linia curenta" sap2010:WorkflowViewState.IdRef="Assign_7">
+                                                <Assign.To>
+                                                    <OutArgument x:TypeArguments="jn:JToken">[line]</OutArgument>
+                                                </Assign.To>
+                                                <Assign.Value>
+                                                    <InArgument x:TypeArguments="jn:JToken">[lines(lineIdx)]</InArgument>
+                                                </Assign.Value>
+                                            </Assign>
+                                            <If DisplayName="Linia este pentru articolul curent?" sap2010:WorkflowViewState.IdRef="If_3">
+                                                <If.Condition>
+                                                    <InArgument x:TypeArguments="x:Boolean">[String.Equals(line.Value(Of String)("sku"), in_Sku, StringComparison.Ordinal)]</InArgument>
+                                                </If.Condition>
+                                                <If.Then>
+                                                    <Sequence DisplayName="Then: verifica eta" sap2010:WorkflowViewState.IdRef="Sequence_6">
+                                                        <Assign DisplayName="Parseaza eta" sap2010:WorkflowViewState.IdRef="Assign_8">
+                                                            <Assign.To>
+                                                                <OutArgument x:TypeArguments="s:DateTime">[etaDate]</OutArgument>
+                                                            </Assign.To>
+                                                            <Assign.Value>
+                                                                <InArgument x:TypeArguments="s:DateTime">[DateTime.ParseExact(line.Value(Of String)("eta"), "yyyy-MM-dd", CultureInfo.InvariantCulture)]</InArgument>
+                                                            </Assign.Value>
+                                                        </Assign>
+                                                        <If DisplayName="eta &lt;= horizonEnd (inclusiv trecut)?" sap2010:WorkflowViewState.IdRef="If_4">
+                                                            <If.Condition>
+                                                                <InArgument x:TypeArguments="x:Boolean">[etaDate &lt;= horizonEnd]</InArgument>
+                                                            </If.Condition>
+                                                            <If.Then>
+                                                                <Sequence DisplayName="Then: aduna quantity - received_quantity" sap2010:WorkflowViewState.IdRef="Sequence_7">
+                                                                    <Assign DisplayName="incoming += quantity - received_quantity" sap2010:WorkflowViewState.IdRef="Assign_9">
+                                                                        <Assign.To>
+                                                                            <OutArgument x:TypeArguments="x:Int32">[incoming]</OutArgument>
+                                                                        </Assign.To>
+                                                                        <Assign.Value>
+                                                                            <InArgument x:TypeArguments="x:Int32">[incoming + (line.Value(Of Integer)("quantity") - line.Value(Of Integer)("received_quantity"))]</InArgument>
+                                                                        </Assign.Value>
+                                                                    </Assign>
+                                                                </Sequence>
+                                                            </If.Then>
+                                                        </If>
+                                                    </Sequence>
+                                                </If.Then>
+                                            </If>
+                                            <Assign DisplayName="lineIdx + 1" sap2010:WorkflowViewState.IdRef="Assign_10">
+                                                <Assign.To>
+                                                    <OutArgument x:TypeArguments="x:Int32">[lineIdx]</OutArgument>
+                                                </Assign.To>
+                                                <Assign.Value>
+                                                    <InArgument x:TypeArguments="x:Int32">[lineIdx + 1]</InArgument>
+                                                </Assign.Value>
+                                            </Assign>
+                                        </Sequence>
+                                    </ui:InterruptibleWhile.Body>
+                                </ui:InterruptibleWhile>
+                            </Sequence>
+                        </If.Then>
+                    </If>
+                    <Assign DisplayName="poIdx + 1" sap2010:WorkflowViewState.IdRef="Assign_11">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:Int32">[poIdx]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:Int32">[poIdx + 1]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                </Sequence>
+            </ui:InterruptibleWhile.Body>
+        </ui:InterruptibleWhile>
+        <Assign DisplayName="out_Incoming" sap2010:WorkflowViewState.IdRef="Assign_12">
+            <Assign.To>
+                <OutArgument x:TypeArguments="x:Int32">[out_Incoming]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="x:Int32">[incoming]</InArgument>
+            </Assign.Value>
+        </Assign>
+        <Assign DisplayName="out_StockPosition = on_hand - reserved + incoming" sap2010:WorkflowViewState.IdRef="Assign_13">
+            <Assign.To>
+                <OutArgument x:TypeArguments="x:Int32">[out_StockPosition]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="x:Int32">[onHand - reserved + incoming]</InArgument>
+            </Assign.Value>
+        </Assign>
+    </Sequence>
+</Activity>

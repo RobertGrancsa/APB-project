@@ -1,0 +1,345 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="C_R14_SendNotifications" mva:VisualBasic.Settings="{x:Null}" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1"
+xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+xmlns:jn="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json"
+xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+xmlns:mva="clr-namespace:Microsoft.VisualBasic.Activities;assembly=System.Activities"
+xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib"
+xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib"
+xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=mscorlib"
+xmlns:ui="http://schemas.uipath.com/workflow/activities"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <x:Members>
+        <x:Property Name="in_BaseUrl" Type="InArgument(x:String)" />
+        <x:Property Name="in_Config" Type="InArgument(jn:JToken)" />
+        <x:Property Name="in_Items" Type="InArgument(scg:List(jn:JToken))" />
+        <x:Property Name="in_SuppliersById" Type="InArgument(scg:Dictionary(x:String, jn:JToken))" />
+        <x:Property Name="in_DecisionsBySku" Type="InArgument(scg:Dictionary(x:String, jn:JObject))" />
+        <x:Property Name="in_CreatedPos" Type="InArgument(scg:List(jn:JObject))" />
+    </x:Members>
+    <TextExpression.NamespacesForImplementation>
+        <sco:Collection x:TypeArguments="x:String">
+            <x:String>System.Activities</x:String>
+            <x:String>System.Activities.Statements</x:String>
+            <x:String>System.Activities.Expressions</x:String>
+            <x:String>Microsoft.VisualBasic</x:String>
+            <x:String>Microsoft.VisualBasic.Activities</x:String>
+            <x:String>System</x:String>
+            <x:String>System.Collections</x:String>
+            <x:String>System.Collections.Generic</x:String>
+            <x:String>System.Linq</x:String>
+            <x:String>Newtonsoft.Json</x:String>
+            <x:String>Newtonsoft.Json.Linq</x:String>
+            <x:String>UiPath.Core</x:String>
+            <x:String>UiPath.Core.Activities</x:String>
+        </sco:Collection>
+    </TextExpression.NamespacesForImplementation>
+    <TextExpression.ReferencesForImplementation>
+        <sco:Collection x:TypeArguments="AssemblyReference">
+            <AssemblyReference>System.Activities</AssemblyReference>
+            <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+            <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+            <AssemblyReference>mscorlib</AssemblyReference>
+            <AssemblyReference>System</AssemblyReference>
+            <AssemblyReference>System.Core</AssemblyReference>
+            <AssemblyReference>System.Linq</AssemblyReference>
+            <AssemblyReference>System.Collections</AssemblyReference>
+            <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+            <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+        </sco:Collection>
+    </TextExpression.ReferencesForImplementation>
+    <Sequence DisplayName="C-R14: Trimite notificarile (po_created, replenishment_review, stockout_risk)" sap2010:WorkflowViewState.IdRef="Sequence_1">
+        <Sequence.Variables>
+            <Variable x:TypeArguments="x:String" Name="procurementEmail" />
+            <Variable x:TypeArguments="x:String" Name="warehouseEmail" />
+            <Variable x:TypeArguments="scg:List(jn:JObject)" Name="notifQueue" />
+            <Variable x:TypeArguments="x:Int32" Name="idx" Default="0" />
+            <Variable x:TypeArguments="jn:JObject" Name="poObj" />
+            <Variable x:TypeArguments="x:String" Name="poNumber" />
+            <Variable x:TypeArguments="x:String" Name="supplierId" />
+            <Variable x:TypeArguments="x:String" Name="supplierEmail" />
+            <Variable x:TypeArguments="jn:JToken" Name="item" />
+            <Variable x:TypeArguments="x:String" Name="sku" />
+            <Variable x:TypeArguments="jn:JObject" Name="dec" />
+            <Variable x:TypeArguments="jn:JObject" Name="notifEntry" />
+            <Variable x:TypeArguments="x:String" Name="notifKey" />
+            <Variable x:TypeArguments="x:String" Name="notifBody" />
+            <Variable x:TypeArguments="x:Int32" Name="status" />
+            <Variable x:TypeArguments="x:String" Name="respBody" />
+            <Variable x:TypeArguments="x:Boolean" Name="failed" />
+            <Variable x:TypeArguments="x:Boolean" Name="allAttempts500" />
+        </Sequence.Variables>
+        <Assign DisplayName="Adresa PROCUREMENT_MANAGER din /config" sap2010:WorkflowViewState.IdRef="Assign_1">
+            <Assign.To>
+                <OutArgument x:TypeArguments="x:String">[procurementEmail]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="x:String">[in_Config("notification_recipients").Value(Of String)("PROCUREMENT_MANAGER")]</InArgument>
+            </Assign.Value>
+        </Assign>
+        <Assign DisplayName="Adresa WAREHOUSE_MANAGER din /config" sap2010:WorkflowViewState.IdRef="Assign_2">
+            <Assign.To>
+                <OutArgument x:TypeArguments="x:String">[warehouseEmail]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="x:String">[in_Config("notification_recipients").Value(Of String)("WAREHOUSE_MANAGER")]</InArgument>
+            </Assign.Value>
+        </Assign>
+        <Assign DisplayName="Initializeaza lista notificarilor de trimis" sap2010:WorkflowViewState.IdRef="Assign_3">
+            <Assign.To>
+                <OutArgument x:TypeArguments="scg:List(jn:JObject)">[notifQueue]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="scg:List(jn:JObject)">[New List(Of JObject)()]</InArgument>
+            </Assign.Value>
+        </Assign>
+        <ui:InterruptibleWhile DisplayName="Pregateste notificarile po_created pentru comenzile acestei rulari" sap2010:WorkflowViewState.IdRef="InterruptibleWhile_1">
+            <ui:InterruptibleWhile.Condition>
+                <VisualBasicValue x:TypeArguments="x:Boolean" ExpressionText="idx &lt; in_CreatedPos.Count" />
+            </ui:InterruptibleWhile.Condition>
+            <ui:InterruptibleWhile.Body>
+                <Sequence DisplayName="Body PO" sap2010:WorkflowViewState.IdRef="Sequence_2">
+                    <Assign DisplayName="PO curent" sap2010:WorkflowViewState.IdRef="Assign_4">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="jn:JObject">[poObj]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="jn:JObject">[in_CreatedPos(idx)]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="po_number" sap2010:WorkflowViewState.IdRef="Assign_5">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:String">[poNumber]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:String">[poObj.Value(Of String)("po_number")]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="supplier_id" sap2010:WorkflowViewState.IdRef="Assign_6">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:String">[supplierId]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:String">[poObj.Value(Of String)("supplier_id")]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Email furnizor" sap2010:WorkflowViewState.IdRef="Assign_7">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:String">[supplierEmail]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:String">[in_SuppliersById(supplierId).Value(Of String)("email")]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Adauga po_created in coada" sap2010:WorkflowViewState.IdRef="Assign_8">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="scg:List(jn:JObject)">[notifQueue]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="scg:List(jn:JObject)">[notifQueue.Append(New JObject(New JProperty("key", poNumber &amp; ":po_created"), New JProperty("payload", New JObject(New JProperty("template", "po_created"), New JProperty("recipient_role", "SUPPLIER"), New JProperty("recipient", supplierEmail), New JProperty("po_number", poNumber))))).ToList()]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="idx + 1" sap2010:WorkflowViewState.IdRef="Assign_9">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:Int32">[idx]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:Int32">[idx + 1]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                </Sequence>
+            </ui:InterruptibleWhile.Body>
+        </ui:InterruptibleWhile>
+        <Assign DisplayName="Reset idx pentru articole" sap2010:WorkflowViewState.IdRef="Assign_10">
+            <Assign.To>
+                <OutArgument x:TypeArguments="x:Int32">[idx]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="x:Int32">0</InArgument>
+            </Assign.Value>
+        </Assign>
+        <ui:InterruptibleWhile DisplayName="Pregateste replenishment_review si stockout_risk pentru articole MANUAL_REVIEW" sap2010:WorkflowViewState.IdRef="InterruptibleWhile_2">
+            <ui:InterruptibleWhile.Condition>
+                <VisualBasicValue x:TypeArguments="x:Boolean" ExpressionText="idx &lt; in_Items.Count" />
+            </ui:InterruptibleWhile.Condition>
+            <ui:InterruptibleWhile.Body>
+                <Sequence DisplayName="Body articol" sap2010:WorkflowViewState.IdRef="Sequence_3">
+                    <Assign DisplayName="Articolul curent" sap2010:WorkflowViewState.IdRef="Assign_11">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="jn:JToken">[item]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="jn:JToken">[in_Items(idx)]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="SKU curent" sap2010:WorkflowViewState.IdRef="Assign_12">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:String">[sku]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:String">[item.Value(Of String)("sku")]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Decizia finala a articolului" sap2010:WorkflowViewState.IdRef="Assign_13">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="jn:JObject">[dec]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="jn:JObject">[in_DecisionsBySku(sku)]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <If DisplayName="Rezultatul final este MANUAL_REVIEW?" sap2010:WorkflowViewState.IdRef="If_1">
+                        <If.Condition>
+                            <InArgument x:TypeArguments="x:Boolean">[String.Equals(dec.Value(Of String)("outcome"), "MANUAL_REVIEW", StringComparison.Ordinal)]</InArgument>
+                        </If.Condition>
+                        <If.Then>
+                            <Sequence DisplayName="Then: adauga replenishment_review si (daca A) stockout_risk" sap2010:WorkflowViewState.IdRef="Sequence_4">
+                                <Assign DisplayName="Adauga replenishment_review" sap2010:WorkflowViewState.IdRef="Assign_14">
+                                    <Assign.To>
+                                        <OutArgument x:TypeArguments="scg:List(jn:JObject)">[notifQueue]</OutArgument>
+                                    </Assign.To>
+                                    <Assign.Value>
+                                        <InArgument x:TypeArguments="scg:List(jn:JObject)">[notifQueue.Append(New JObject(New JProperty("key", sku &amp; ":replenishment_review"), New JProperty("payload", New JObject(New JProperty("template", "replenishment_review"), New JProperty("recipient_role", "PROCUREMENT_MANAGER"), New JProperty("recipient", procurementEmail), New JProperty("sku", sku))))).ToList()]</InArgument>
+                                    </Assign.Value>
+                                </Assign>
+                                <If DisplayName="Criticitate A?" sap2010:WorkflowViewState.IdRef="If_2">
+                                    <If.Condition>
+                                        <InArgument x:TypeArguments="x:Boolean">[String.Equals(item.Value(Of String)("criticality"), "A", StringComparison.Ordinal)]</InArgument>
+                                    </If.Condition>
+                                    <If.Then>
+                                        <Sequence DisplayName="Then: adauga stockout_risk" sap2010:WorkflowViewState.IdRef="Sequence_5">
+                                            <Assign DisplayName="Adauga stockout_risk" sap2010:WorkflowViewState.IdRef="Assign_15">
+                                                <Assign.To>
+                                                    <OutArgument x:TypeArguments="scg:List(jn:JObject)">[notifQueue]</OutArgument>
+                                                </Assign.To>
+                                                <Assign.Value>
+                                                    <InArgument x:TypeArguments="scg:List(jn:JObject)">[notifQueue.Append(New JObject(New JProperty("key", sku &amp; ":stockout_risk"), New JProperty("payload", New JObject(New JProperty("template", "stockout_risk"), New JProperty("recipient_role", "WAREHOUSE_MANAGER"), New JProperty("recipient", warehouseEmail), New JProperty("sku", sku))))).ToList()]</InArgument>
+                                                </Assign.Value>
+                                            </Assign>
+                                        </Sequence>
+                                    </If.Then>
+                                </If>
+                            </Sequence>
+                        </If.Then>
+                    </If>
+                    <Assign DisplayName="idx + 1" sap2010:WorkflowViewState.IdRef="Assign_16">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:Int32">[idx]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:Int32">[idx + 1]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                </Sequence>
+            </ui:InterruptibleWhile.Body>
+        </ui:InterruptibleWhile>
+        <Assign DisplayName="Reset idx pentru trimitere notificari" sap2010:WorkflowViewState.IdRef="Assign_17">
+            <Assign.To>
+                <OutArgument x:TypeArguments="x:Int32">[idx]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="x:Int32">0</InArgument>
+            </Assign.Value>
+        </Assign>
+        <ui:InterruptibleWhile DisplayName="Trimite notificarile prin POST /notifications" sap2010:WorkflowViewState.IdRef="InterruptibleWhile_3">
+            <ui:InterruptibleWhile.Condition>
+                <VisualBasicValue x:TypeArguments="x:Boolean" ExpressionText="idx &lt; notifQueue.Count" />
+            </ui:InterruptibleWhile.Condition>
+            <ui:InterruptibleWhile.Body>
+                <Sequence DisplayName="Body notificare" sap2010:WorkflowViewState.IdRef="Sequence_6">
+                    <Assign DisplayName="Intrarea curenta" sap2010:WorkflowViewState.IdRef="Assign_18">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="jn:JObject">[notifEntry]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="jn:JObject">[notifQueue(idx)]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Cheia de idempotenta" sap2010:WorkflowViewState.IdRef="Assign_19">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:String">[notifKey]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:String">[notifEntry.Value(Of String)("key")]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Corpul JSON al notificarii" sap2010:WorkflowViewState.IdRef="Assign_20">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:String">[notifBody]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:String">[notifEntry("payload").ToString(Formatting.None)]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <ui:InvokeWorkflowFile DisplayName="POST /notifications" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" WorkflowFileName="HubRequest.xaml" UnSafe="False">
+                        <ui:InvokeWorkflowFile.Arguments>
+                            <InArgument x:TypeArguments="x:String" x:Key="in_Method">POST</InArgument>
+                            <InArgument x:TypeArguments="x:String" x:Key="in_Url">[in_BaseUrl &amp; "/notifications"]</InArgument>
+                            <InArgument x:TypeArguments="x:String" x:Key="in_Body">[notifBody]</InArgument>
+                            <InArgument x:TypeArguments="x:String" x:Key="in_IdempotencyKey">[notifKey]</InArgument>
+                            <OutArgument x:TypeArguments="x:Int32" x:Key="out_StatusCode">[status]</OutArgument>
+                            <OutArgument x:TypeArguments="x:String" x:Key="out_Body">[respBody]</OutArgument>
+                            <OutArgument x:TypeArguments="x:Boolean" x:Key="out_Failed">[failed]</OutArgument>
+                            <OutArgument x:TypeArguments="x:Boolean" x:Key="out_AllAttempts500">[allAttempts500]</OutArgument>
+                        </ui:InvokeWorkflowFile.Arguments>
+                    </ui:InvokeWorkflowFile>
+                    <If DisplayName="POST /notifications a reusit?" sap2010:WorkflowViewState.IdRef="If_3">
+                        <If.Condition>
+                            <InArgument x:TypeArguments="x:Boolean">[(Not failed) AndAlso (status = 201 OrElse status = 200)]</InArgument>
+                        </If.Condition>
+                        <If.Then>
+                            <Sequence DisplayName="Then: notificare trimisa" sap2010:WorkflowViewState.IdRef="Sequence_7">
+                                <ui:LogMessage Level="Info" DisplayName="Log: notificare trimisa" sap2010:WorkflowViewState.IdRef="LogMessage_1">
+                                    <ui:LogMessage.Message>
+                                        <InArgument x:TypeArguments="x:Object">["Notificare trimisa: " &amp; notifKey]</InArgument>
+                                    </ui:LogMessage.Message>
+                                </ui:LogMessage>
+                            </Sequence>
+                        </If.Then>
+                        <If.Else>
+                            <Sequence DisplayName="Else: verifica daca e 500 la toate cele 3 incercari" sap2010:WorkflowViewState.IdRef="Sequence_8">
+                                <If DisplayName="Toate cele 3 incercari au fost HTTP 500?" sap2010:WorkflowViewState.IdRef="If_4">
+                                    <If.Condition>
+                                        <InArgument x:TypeArguments="x:Boolean">[failed AndAlso allAttempts500]</InArgument>
+                                    </If.Condition>
+                                    <If.Then>
+                                        <Sequence DisplayName="Then: sar notificarea si continui" sap2010:WorkflowViewState.IdRef="Sequence_9">
+                                            <ui:LogMessage Level="Warn" DisplayName="Log: notificare sarita dupa 500 x3" sap2010:WorkflowViewState.IdRef="LogMessage_2">
+                                                <ui:LogMessage.Message>
+                                                    <InArgument x:TypeArguments="x:Object">["Notificare imposibil de trimis (500 la toate cele 3 incercari), sar si continui: " &amp; notifKey]</InArgument>
+                                                </ui:LogMessage.Message>
+                                            </ui:LogMessage>
+                                        </Sequence>
+                                    </If.Then>
+                                    <If.Else>
+                                        <Sequence DisplayName="Else: eroare fatala POST /notifications" sap2010:WorkflowViewState.IdRef="Sequence_10">
+                                            <ui:LogMessage Level="Error" DisplayName="Log: eroare fatala notificare" sap2010:WorkflowViewState.IdRef="LogMessage_3">
+                                                <ui:LogMessage.Message>
+                                                    <InArgument x:TypeArguments="x:Object">["POST /notifications a esuat pentru " &amp; notifKey &amp; ": status=" &amp; status.ToString() &amp; " body=" &amp; respBody]</InArgument>
+                                                </ui:LogMessage.Message>
+                                            </ui:LogMessage>
+                                            <Throw DisplayName="Opresc robotul la eroare notificare" sap2010:WorkflowViewState.IdRef="Throw_1">
+                                                <Throw.Exception>
+                                                    <InArgument x:TypeArguments="s:Exception">[New Exception("POST /notifications a esuat pentru " &amp; notifKey &amp; ": status=" &amp; status.ToString() &amp; " " &amp; respBody)]</InArgument>
+                                                </Throw.Exception>
+                                            </Throw>
+                                        </Sequence>
+                                    </If.Else>
+                                </If>
+                            </Sequence>
+                        </If.Else>
+                    </If>
+                    <Assign DisplayName="idx + 1" sap2010:WorkflowViewState.IdRef="Assign_21">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:Int32">[idx]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:Int32">[idx + 1]</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                </Sequence>
+            </ui:InterruptibleWhile.Body>
+        </ui:InterruptibleWhile>
+    </Sequence>
+</Activity>

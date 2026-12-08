@@ -16,5 +16,13 @@ __pycache__/
 .venv/
 venv/
 
+# UiPath Studio local cache & build artifacts
+.local/
+.screenshots/
+.tmh/
+.entities/
+*.nupkg
+TestResults/
+
 # OS metadata
 .DS_Store
